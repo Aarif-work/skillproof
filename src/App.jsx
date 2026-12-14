@@ -37,6 +37,7 @@ export default function App() {
 
   const [selectedCandidateId, setSelectedCandidateId] = useState(null);
   const [globalSearch, setGlobalSearch] = useState('');
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
   const [jobs, setJobs] = useState(INITIAL_JOBS);
@@ -108,7 +109,7 @@ export default function App() {
   };
 
   const hrShell = (content) => (
-    <div className="flex min-h-screen bg-[#f4f5fa] text-slate-900">
+    <div className="flex min-h-screen bg-[#f5f6f3] text-[#141518]">
       <Sidebar
         activePage={activePage}
         onNavigate={(page) => {
@@ -118,6 +119,8 @@ export default function App() {
         user={user}
         activeCompany={activeCompany}
         onLogout={handleLogout}
+        collapsed={sidebarCollapsed}
+        onToggleCollapse={() => setSidebarCollapsed((c) => !c)}
         mobileOpen={mobileNavOpen}
         onCloseMobile={() => setMobileNavOpen(false)}
       />
@@ -142,7 +145,7 @@ export default function App() {
             });
             navigate('/candidate');
           }}
-          onLogout={handleLogout}
+          onQuickCreateJob={() => navigate('/jobs')}
         />
 
         <main className="mx-auto w-full max-w-7xl flex-1 p-4 sm:p-6 lg:p-8">{content}</main>
@@ -157,7 +160,7 @@ export default function App() {
         <Route
           path="/login"
           element={
-            <div className="min-h-screen bg-[#f4f5fa]">
+            <div className="min-h-screen bg-[#f5f6f3]">
               <Navbar user={null} onLogout={handleLogout} />
               <AuthScreen onLogin={handleLogin} />
             </div>
@@ -167,7 +170,7 @@ export default function App() {
         <Route
           path="/candidate"
           element={
-            <div className="min-h-screen bg-[#f4f5fa]">
+            <div className="min-h-screen bg-[#f5f6f3]">
               <Navbar
                 user={
                   user?.role === 'candidate'

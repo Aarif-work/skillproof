@@ -5,53 +5,51 @@ export default function TeamPage({ activeCompany }) {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900">Company &amp; HR Profile</h1>
-      </div>
+      <h1 className="text-3xl font-medium tracking-[-0.03em] text-[#141518]">
+        Company &amp; <span className="font-bold">HR Profile</span>
+      </h1>
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        {/* Company Card */}
-        <div className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-xs">
-          <div className="mb-4 flex items-center justify-between">
-            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-600">
-              <Building2 size={22} />
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+        <div className="rounded-3xl bg-[#eceee9] p-6">
+          <div className="mb-5 flex items-center justify-between">
+            <div className="flex h-12 w-12 items-center justify-center rounded-full bg-white text-[#141518]">
+              <Building2 size={20} />
             </div>
-            <span className="rounded-full bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-600">
+            <span className="rounded-full bg-[#e8ff70] px-3 py-1 text-xs font-bold text-[#141518]">
               {activeCompany?.plan} Plan
             </span>
           </div>
 
-          <h2 className="text-lg font-bold text-slate-900">{activeCompany?.name}</h2>
-          <p className="mt-1 text-sm text-slate-500">{activeCompany?.industry}</p>
+          <h2 className="text-xl font-bold text-[#141518]">{activeCompany?.name}</h2>
+          <p className="mt-1 text-sm text-zinc-600">{activeCompany?.industry}</p>
 
-          <div className="mt-5 flex items-center gap-2 rounded-xl bg-slate-50 px-4 py-3 text-xs font-medium text-slate-700">
-            <ShieldCheck size={16} className="text-emerald-600" />
-            Single-Tenant Dedicated Workspace · Active
+          <div className="mt-5 flex items-center gap-2 rounded-2xl bg-white px-4 py-3 text-xs font-semibold text-[#141518]">
+            <ShieldCheck size={16} />
+            Dedicated Workspace · Active
           </div>
         </div>
 
-        {/* Single HR Profile Card */}
         {hr && (
-          <div className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-xs">
-            <div className="mb-4 flex items-center justify-between">
-              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-indigo-600 text-sm font-bold text-white">
+          <div className="rounded-3xl bg-[#141518] p-6 text-white">
+            <div className="mb-5 flex items-center justify-between">
+              <div className="flex h-12 w-12 items-center justify-center rounded-full bg-[#e8ff70] text-sm font-bold text-[#141518]">
                 {hr.name
                   .split(' ')
                   .map((n) => n[0])
                   .join('')
                   .slice(0, 2)}
               </div>
-              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">
+              <span className="inline-flex items-center gap-1 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-[#e8ff70]">
                 <UserCheck size={13} />
                 Primary HR
               </span>
             </div>
 
-            <h2 className="text-lg font-bold text-slate-900">{hr.name}</h2>
-            <p className="mt-1 text-sm text-slate-500">{hr.role}</p>
+            <h2 className="text-xl font-bold">{hr.name}</h2>
+            <p className="mt-1 text-sm text-zinc-400">{hr.role}</p>
 
-            <div className="mt-5 flex items-center gap-2 rounded-xl bg-slate-50 px-4 py-3 text-xs font-medium text-slate-700">
-              <Mail size={15} className="text-indigo-600" />
+            <div className="mt-5 flex items-center gap-2 rounded-2xl bg-white/10 px-4 py-3 text-xs font-medium text-zinc-200">
+              <Mail size={15} className="text-[#e8ff70]" />
               {hr.email}
             </div>
           </div>

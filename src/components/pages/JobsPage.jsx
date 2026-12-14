@@ -45,102 +45,103 @@ export default function JobsPage({ user, activeCompany, jobs, onAddJob, onToggle
     setSkills('');
     setDescription('');
     setShowModal(false);
-    toast.success(`Created job posting "${title.trim()}"`);
+    toast.success(`Created "${title.trim()}"`);
   };
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">Job Postings</h1>
-        </div>
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <h1 className="text-3xl font-medium tracking-[-0.03em] text-[#141518]">
+          Job <span className="font-bold">Postings</span>
+        </h1>
         <button
           type="button"
           onClick={() => setShowModal(true)}
-          className="inline-flex items-center gap-2 self-start rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-indigo-700"
+          className="inline-flex items-center gap-2 rounded-full bg-[#141518] px-5 py-2.5 text-xs font-semibold text-white hover:bg-zinc-800"
         >
-          <Plus size={16} />
+          <Plus size={15} />
           Create Job
         </button>
       </div>
 
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-        {companyJobs.map((job) => (
-          <div key={job.id} className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-xs">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+        {companyJobs.map((job, idx) => (
+          <div
+            key={job.id}
+            className={`rounded-3xl p-6 ${idx === 0 ? 'bg-[#e8ff70]' : 'bg-[#eceee9]'}`}
+          >
             <div className="mb-3 flex items-start justify-between gap-3">
               <div>
-                <div className="flex items-center gap-2">
-                  <h2 className="text-base font-bold text-slate-900">{job.title}</h2>
+                <div className="flex flex-wrap items-center gap-2">
+                  <h2 className="text-base font-bold text-[#141518]">{job.title}</h2>
                   <span
-                    className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
+                    className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
                       job.status === 'Closed'
-                        ? 'bg-slate-100 text-slate-600'
-                        : 'bg-emerald-50 text-emerald-700'
+                        ? 'bg-white/60 text-zinc-600'
+                        : 'bg-[#141518] text-white'
                     }`}
                   >
                     {job.status || 'Active'}
                   </span>
                 </div>
-                <div className="mt-1 text-xs text-slate-500">
-                  {job.department} · {job.experience} · Difficulty: <span className="font-semibold text-slate-700">{job.difficulty || 'Medium'}</span>
+                <div className="mt-1 text-xs text-zinc-600">
+                  {job.department} · {job.experience} · {job.difficulty || 'Medium'}
                 </div>
               </div>
               <button
                 type="button"
                 onClick={() => onToggleJobStatus(job.id)}
-                className="rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-medium text-slate-600 hover:bg-slate-50"
+                className="rounded-full bg-white px-3 py-1 text-xs font-semibold text-[#141518] hover:bg-[#141518] hover:text-white"
               >
                 {job.status === 'Closed' ? 'Reopen' : 'Close'}
               </button>
             </div>
 
-            <p className="mb-4 text-sm text-slate-600">{job.description}</p>
+            <p className="mb-4 text-sm text-zinc-700">{job.description}</p>
 
             <div className="mb-4 flex flex-wrap gap-1.5">
               {job.requiredSkills.map((sk) => (
-                <span key={sk} className="rounded-lg bg-indigo-50 px-2.5 py-1 text-xs font-medium text-indigo-700">
+                <span key={sk} className="rounded-full bg-white px-3 py-1 text-xs font-semibold text-[#141518]">
                   {sk}
-                  {job.skillWeights?.[sk] ? ` (${job.skillWeights[sk]}%)` : ''}
                 </span>
               ))}
             </div>
 
-            <div className="flex items-center justify-between border-t border-slate-100 pt-3 text-xs text-slate-500">
-              <span className="inline-flex items-center gap-1.5 font-medium text-slate-700">
-                <Users size={14} className="text-indigo-600" />
+            <div className="flex items-center justify-between border-t border-black/10 pt-3 text-xs text-zinc-700">
+              <span className="inline-flex items-center gap-1.5 font-bold">
+                <Users size={14} />
                 {job.applicantsCount} Applicants
               </span>
-              <span>Created by {job.createdBy}</span>
+              <span>{job.createdBy}</span>
             </div>
           </div>
         ))}
       </div>
 
-      {/* Create Job Modal */}
       {showModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
-          <div className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-xl">
-            <div className="mb-4 flex items-center justify-between">
-              <div className="flex items-center gap-2 text-base font-bold text-slate-900">
-                <Briefcase size={18} className="text-indigo-600" />
-                Create New Job Posting
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4 backdrop-blur-xs">
+          <div className="w-full max-w-lg rounded-3xl bg-white p-7 shadow-2xl">
+            <div className="mb-5 flex items-center justify-between">
+              <div className="flex items-center gap-2 text-base font-bold text-[#141518]">
+                <Briefcase size={18} />
+                New Job Posting
               </div>
               <button
                 type="button"
                 onClick={() => setShowModal(false)}
-                className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+                className="flex h-8 w-8 items-center justify-center rounded-full bg-[#f5f6f3] text-[#141518]"
               >
-                <X size={18} />
+                <X size={16} />
               </button>
             </div>
 
             <form onSubmit={handleSubmit} className="space-y-3.5">
               <input
                 type="text"
-                placeholder="Job Title (e.g. Senior Python Engineer)"
+                placeholder="Job Title"
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
-                className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:border-indigo-500 focus:outline-none"
+                className="w-full rounded-2xl bg-[#f5f6f3] px-4 py-3 text-sm focus:bg-[#eceee9] focus:outline-none"
               />
               <div className="grid grid-cols-2 gap-3">
                 <input
@@ -148,60 +149,57 @@ export default function JobsPage({ user, activeCompany, jobs, onAddJob, onToggle
                   placeholder="Department"
                   value={department}
                   onChange={(e) => setDepartment(e.target.value)}
-                  className="rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:border-indigo-500 focus:outline-none"
+                  className="rounded-2xl bg-[#f5f6f3] px-4 py-3 text-sm focus:bg-[#eceee9] focus:outline-none"
                 />
                 <input
                   type="text"
-                  placeholder="Experience Level"
+                  placeholder="Experience"
                   value={experience}
                   onChange={(e) => setExperience(e.target.value)}
-                  className="rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:border-indigo-500 focus:outline-none"
+                  className="rounded-2xl bg-[#f5f6f3] px-4 py-3 text-sm focus:bg-[#eceee9] focus:outline-none"
                 />
               </div>
               <input
                 type="text"
-                placeholder="Required Skills (comma separated: Python, FastAPI, SQL)"
+                placeholder="Required Skills (comma separated)"
                 value={skills}
                 onChange={(e) => setSkills(e.target.value)}
-                className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:border-indigo-500 focus:outline-none"
+                className="w-full rounded-2xl bg-[#f5f6f3] px-4 py-3 text-sm focus:bg-[#eceee9] focus:outline-none"
               />
-              <div>
-                <div className="mb-1.5 text-xs font-semibold text-slate-600">Assessment Difficulty</div>
-                <div className="grid grid-cols-3 gap-2">
-                  {['Easy', 'Medium', 'Hard'].map((lvl) => (
-                    <button
-                      key={lvl}
-                      type="button"
-                      onClick={() => setDifficulty(lvl)}
-                      className={`rounded-xl border py-2 text-xs font-semibold transition-colors ${
-                        difficulty === lvl
-                          ? 'border-indigo-600 bg-indigo-50 text-indigo-700'
-                          : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
-                      }`}
-                    >
-                      {lvl}
-                    </button>
-                  ))}
-                </div>
+              <div className="grid grid-cols-3 gap-2">
+                {['Easy', 'Medium', 'Hard'].map((lvl) => (
+                  <button
+                    key={lvl}
+                    type="button"
+                    onClick={() => setDifficulty(lvl)}
+                    className={`rounded-full py-2 text-xs font-bold transition-colors ${
+                      difficulty === lvl
+                        ? 'bg-[#141518] text-white'
+                        : 'bg-[#f5f6f3] text-zinc-600 hover:bg-[#eceee9]'
+                    }`}
+                  >
+                    {lvl}
+                  </button>
+                ))}
               </div>
               <textarea
                 rows={3}
                 placeholder="Job Description..."
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
-                className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:border-indigo-500 focus:outline-none"
+                className="w-full rounded-2xl bg-[#f5f6f3] px-4 py-3 text-sm focus:bg-[#eceee9] focus:outline-none"
               />
               <div className="flex justify-end gap-2 pt-2">
                 <button
                   type="button"
                   onClick={() => setShowModal(false)}
-                  className="rounded-xl border border-slate-200 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+                  className="rounded-full bg-[#f5f6f3] px-5 py-2.5 text-xs font-semibold text-[#141518]"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="rounded-xl bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700"
+                  className="rounded-full bg-[#141518] px-5 py-2.5 text-xs font-semibold text-white"
                 >
                   Publish Job
                 </button>
