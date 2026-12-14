@@ -26,37 +26,35 @@ export default function AuthScreen({ onLogin }) {
 
   return (
     <div className="mx-auto grid max-w-5xl grid-cols-1 items-center gap-12 px-6 py-16 lg:grid-cols-2 lg:py-24">
-      {/* Left: Crisp Display Hero */}
       <div className="space-y-6">
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-[#e8ff70] px-3.5 py-1 text-xs font-bold text-[#141518]">
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-[#eef0ff] px-3.5 py-1 text-xs font-bold text-[#6e6af6]">
           <Sparkles size={13} />
           AI Pre-Screening
         </span>
 
-        <h1 className="text-4xl font-medium tracking-[-0.03em] text-[#141518] sm:text-5xl">
+        <h1 className="text-4xl font-bold tracking-tight text-[#18192b] sm:text-5xl">
           Verify real skill{' '}
-          <span className="font-bold">before the HR call.</span>
+          <span className="text-[#6e6af6]">before the HR call.</span>
         </h1>
 
-        <div className="flex max-w-sm items-center justify-between rounded-3xl bg-[#eceee9] p-4">
+        <div className="soft-card flex max-w-sm items-center justify-between p-4">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-[#141518]">
+            <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#eef0ff] text-[#6e6af6]">
               <Zap size={18} />
             </div>
             <div>
-              <div className="text-sm font-bold text-[#141518]">Adaptive AI Interview</div>
-              <div className="text-xs text-zinc-500">Easy → Medium → Hard</div>
+              <div className="text-sm font-bold text-[#18192b]">Adaptive AI Interview</div>
+              <div className="text-xs text-slate-500">Easy → Medium → Hard</div>
             </div>
           </div>
-          <span className="tabular-nums rounded-full bg-[#e8ff70] px-3 py-1 text-xs font-bold text-[#141518]">
+          <span className="tabular-nums rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-700">
             91% Match
           </span>
         </div>
       </div>
 
-      {/* Right: Sign-in Card */}
-      <div className="rounded-3xl bg-white p-8 shadow-sm">
-        <h2 className="text-xl font-bold tracking-tight text-[#141518]">Sign in to SkillProof</h2>
+      <div className="soft-card p-8">
+        <h2 className="text-xl font-bold text-[#18192b]">Sign in to SkillProof</h2>
 
         <div className="mt-5 grid grid-cols-2 gap-3">
           <button
@@ -64,8 +62,8 @@ export default function AuthScreen({ onLogin }) {
             onClick={() => setSelectedRole('candidate')}
             className={`flex flex-col items-start gap-2 rounded-2xl p-4 text-left transition-colors ${
               selectedRole === 'candidate'
-                ? 'bg-[#e8ff70] text-[#141518]'
-                : 'bg-[#f5f6f3] text-zinc-600 hover:bg-[#eceee9]'
+                ? 'bg-[#6e6af6] text-white shadow-sm'
+                : 'bg-[#f6f7fc] text-[#18192b] hover:bg-[#eef0ff]'
             }`}
           >
             <User size={18} />
@@ -77,8 +75,8 @@ export default function AuthScreen({ onLogin }) {
             onClick={() => setSelectedRole('hr')}
             className={`flex flex-col items-start gap-2 rounded-2xl p-4 text-left transition-colors ${
               selectedRole === 'hr'
-                ? 'bg-[#e8ff70] text-[#141518]'
-                : 'bg-[#f5f6f3] text-zinc-600 hover:bg-[#eceee9]'
+                ? 'bg-[#6e6af6] text-white shadow-sm'
+                : 'bg-[#f6f7fc] text-[#18192b] hover:bg-[#eef0ff]'
             }`}
           >
             <Briefcase size={18} />
@@ -89,7 +87,7 @@ export default function AuthScreen({ onLogin }) {
         <div className="mt-5 space-y-4">
           {selectedRole === 'candidate' ? (
             <div>
-              <label className="mb-1.5 block text-xs font-semibold text-zinc-600">
+              <label className="mb-1.5 block text-xs font-semibold text-slate-600">
                 Candidate Name
               </label>
               <input
@@ -97,21 +95,21 @@ export default function AuthScreen({ onLogin }) {
                 value={candidateName}
                 onChange={(e) => setCandidateName(e.target.value)}
                 placeholder="Enter your name"
-                className="w-full rounded-2xl bg-[#f5f6f3] px-4 py-3 text-sm text-[#141518] focus:bg-[#eceee9] focus:outline-none"
+                className="w-full rounded-2xl bg-[#f6f7fc] px-4 py-3 text-sm text-[#18192b] focus:bg-[#eef0ff]/50 focus:outline-none"
               />
             </div>
           ) : (
-            <div className="flex items-center justify-between rounded-2xl bg-[#f5f6f3] px-4 py-3.5">
+            <div className="flex items-center justify-between rounded-2xl bg-[#f6f7fc] px-4 py-3.5">
               <div className="flex items-center gap-3">
-                <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#141518] text-white">
+                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#6e6af6] text-white">
                   <Building2 size={15} />
                 </div>
                 <div>
-                  <div className="text-sm font-bold text-[#141518]">{COMPANY.hr.name}</div>
-                  <div className="text-xs text-zinc-500">{COMPANY.name}</div>
+                  <div className="text-sm font-bold text-[#18192b]">{COMPANY.hr.name}</div>
+                  <div className="text-xs text-slate-500">{COMPANY.name}</div>
                 </div>
               </div>
-              <span className="rounded-full bg-[#e8ff70] px-2.5 py-0.5 text-[11px] font-bold text-[#141518]">
+              <span className="rounded-full bg-[#eef0ff] px-2.5 py-0.5 text-[11px] font-bold text-[#6e6af6]">
                 HR
               </span>
             </div>
@@ -120,7 +118,7 @@ export default function AuthScreen({ onLogin }) {
           <button
             type="button"
             onClick={handleGoogleSignIn}
-            className="flex w-full items-center justify-center gap-2.5 rounded-full bg-[#141518] px-4 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-zinc-800"
+            className="flex w-full items-center justify-center gap-2.5 rounded-2xl bg-[#18192b] px-4 py-3.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#2a2b44]"
           >
             <svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true">
               <path

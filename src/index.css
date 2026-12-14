@@ -1,14 +1,13 @@
 @import "tailwindcss";
 
 :root {
-  --bg: #f5f6f3;
+  --bg: #f6f7fc;
   --surface: #ffffff;
-  --surface-soft: #eceee9;
-  --obsidian: #141518;
-  --lime: #e8ff70;
-  --text: #141518;
-  --text-muted: #5c605a;
-  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --periwinkle: #6e6af6;
+  --periwinkle-soft: #eef0ff;
+  --navy: #18192b;
+  --text: #18192b;
+  --text-muted: #6b7280;
 }
 
 body {
@@ -21,6 +20,12 @@ body {
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
+}
+
+.soft-card {
+  background: #ffffff;
+  border-radius: 24px;
+  box-shadow: 0 10px 30px -12px rgba(110, 106, 246, 0.14);
 }
 
 button:active:not(:disabled) {

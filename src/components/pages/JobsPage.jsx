@@ -51,65 +51,60 @@ export default function JobsPage({ user, activeCompany, jobs, onAddJob, onToggle
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="text-3xl font-medium tracking-[-0.03em] text-[#141518]">
-          Job <span className="font-bold">Postings</span>
-        </h1>
+        <h1 className="text-2xl font-bold tracking-tight text-[#18192b]">Job Postings</h1>
         <button
           type="button"
           onClick={() => setShowModal(true)}
-          className="inline-flex items-center gap-2 rounded-full bg-[#141518] px-5 py-2.5 text-xs font-semibold text-white hover:bg-zinc-800"
+          className="inline-flex items-center gap-2 rounded-2xl bg-[#18192b] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#2a2b44]"
         >
           <Plus size={15} />
-          Create Job
+          Add new job
         </button>
       </div>
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        {companyJobs.map((job, idx) => (
-          <div
-            key={job.id}
-            className={`rounded-3xl p-6 ${idx === 0 ? 'bg-[#e8ff70]' : 'bg-[#eceee9]'}`}
-          >
+        {companyJobs.map((job) => (
+          <div key={job.id} className="soft-card p-6">
             <div className="mb-3 flex items-start justify-between gap-3">
               <div>
                 <div className="flex flex-wrap items-center gap-2">
-                  <h2 className="text-base font-bold text-[#141518]">{job.title}</h2>
+                  <h2 className="text-base font-bold text-[#18192b]">{job.title}</h2>
                   <span
                     className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
                       job.status === 'Closed'
-                        ? 'bg-white/60 text-zinc-600'
-                        : 'bg-[#141518] text-white'
+                        ? 'bg-slate-100 text-slate-600'
+                        : 'bg-emerald-50 text-emerald-700'
                     }`}
                   >
                     {job.status || 'Active'}
                   </span>
                 </div>
-                <div className="mt-1 text-xs text-zinc-600">
+                <div className="mt-1 text-xs text-slate-500">
                   {job.department} · {job.experience} · {job.difficulty || 'Medium'}
                 </div>
               </div>
               <button
                 type="button"
                 onClick={() => onToggleJobStatus(job.id)}
-                className="rounded-full bg-white px-3 py-1 text-xs font-semibold text-[#141518] hover:bg-[#141518] hover:text-white"
+                className="rounded-xl bg-[#f6f7fc] px-3 py-1.5 text-xs font-semibold text-[#18192b] hover:bg-[#eef0ff] hover:text-[#6e6af6]"
               >
                 {job.status === 'Closed' ? 'Reopen' : 'Close'}
               </button>
             </div>
 
-            <p className="mb-4 text-sm text-zinc-700">{job.description}</p>
+            <p className="mb-4 text-sm text-slate-600">{job.description}</p>
 
             <div className="mb-4 flex flex-wrap gap-1.5">
               {job.requiredSkills.map((sk) => (
-                <span key={sk} className="rounded-full bg-white px-3 py-1 text-xs font-semibold text-[#141518]">
+                <span key={sk} className="rounded-xl bg-[#eef0ff] px-3 py-1 text-xs font-semibold text-[#6e6af6]">
                   {sk}
                 </span>
               ))}
             </div>
 
-            <div className="flex items-center justify-between border-t border-black/10 pt-3 text-xs text-zinc-700">
-              <span className="inline-flex items-center gap-1.5 font-bold">
-                <Users size={14} />
+            <div className="flex items-center justify-between border-t border-slate-100 pt-3 text-xs text-slate-500">
+              <span className="inline-flex items-center gap-1.5 font-bold text-[#18192b]">
+                <Users size={14} className="text-[#6e6af6]" />
                 {job.applicantsCount} Applicants
               </span>
               <span>{job.createdBy}</span>
@@ -119,17 +114,17 @@ export default function JobsPage({ user, activeCompany, jobs, onAddJob, onToggle
       </div>
 
       {showModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4 backdrop-blur-xs">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#18192b]/35 p-4 backdrop-blur-xs">
           <div className="w-full max-w-lg rounded-3xl bg-white p-7 shadow-2xl">
             <div className="mb-5 flex items-center justify-between">
-              <div className="flex items-center gap-2 text-base font-bold text-[#141518]">
-                <Briefcase size={18} />
+              <div className="flex items-center gap-2 text-base font-bold text-[#18192b]">
+                <Briefcase size={18} className="text-[#6e6af6]" />
                 New Job Posting
               </div>
               <button
                 type="button"
                 onClick={() => setShowModal(false)}
-                className="flex h-8 w-8 items-center justify-center rounded-full bg-[#f5f6f3] text-[#141518]"
+                className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#f6f7fc] text-[#18192b]"
               >
                 <X size={16} />
               </button>
@@ -141,7 +136,7 @@ export default function JobsPage({ user, activeCompany, jobs, onAddJob, onToggle
                 placeholder="Job Title"
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
-                className="w-full rounded-2xl bg-[#f5f6f3] px-4 py-3 text-sm focus:bg-[#eceee9] focus:outline-none"
+                className="w-full rounded-2xl bg-[#f6f7fc] px-4 py-3 text-sm focus:bg-[#eef0ff]/50 focus:outline-none"
               />
               <div className="grid grid-cols-2 gap-3">
                 <input
@@ -149,14 +144,14 @@ export default function JobsPage({ user, activeCompany, jobs, onAddJob, onToggle
                   placeholder="Department"
                   value={department}
                   onChange={(e) => setDepartment(e.target.value)}
-                  className="rounded-2xl bg-[#f5f6f3] px-4 py-3 text-sm focus:bg-[#eceee9] focus:outline-none"
+                  className="rounded-2xl bg-[#f6f7fc] px-4 py-3 text-sm focus:bg-[#eef0ff]/50 focus:outline-none"
                 />
                 <input
                   type="text"
                   placeholder="Experience"
                   value={experience}
                   onChange={(e) => setExperience(e.target.value)}
-                  className="rounded-2xl bg-[#f5f6f3] px-4 py-3 text-sm focus:bg-[#eceee9] focus:outline-none"
+                  className="rounded-2xl bg-[#f6f7fc] px-4 py-3 text-sm focus:bg-[#eef0ff]/50 focus:outline-none"
                 />
               </div>
               <input
@@ -164,7 +159,7 @@ export default function JobsPage({ user, activeCompany, jobs, onAddJob, onToggle
                 placeholder="Required Skills (comma separated)"
                 value={skills}
                 onChange={(e) => setSkills(e.target.value)}
-                className="w-full rounded-2xl bg-[#f5f6f3] px-4 py-3 text-sm focus:bg-[#eceee9] focus:outline-none"
+                className="w-full rounded-2xl bg-[#f6f7fc] px-4 py-3 text-sm focus:bg-[#eef0ff]/50 focus:outline-none"
               />
               <div className="grid grid-cols-3 gap-2">
                 {['Easy', 'Medium', 'Hard'].map((lvl) => (
@@ -172,10 +167,10 @@ export default function JobsPage({ user, activeCompany, jobs, onAddJob, onToggle
                     key={lvl}
                     type="button"
                     onClick={() => setDifficulty(lvl)}
-                    className={`rounded-full py-2 text-xs font-bold transition-colors ${
+                    className={`rounded-2xl py-2 text-xs font-bold transition-colors ${
                       difficulty === lvl
-                        ? 'bg-[#141518] text-white'
-                        : 'bg-[#f5f6f3] text-zinc-600 hover:bg-[#eceee9]'
+                        ? 'bg-[#6e6af6] text-white'
+                        : 'bg-[#f6f7fc] text-slate-600 hover:bg-[#eef0ff]'
                     }`}
                   >
                     {lvl}
@@ -187,19 +182,19 @@ export default function JobsPage({ user, activeCompany, jobs, onAddJob, onToggle
                 placeholder="Job Description..."
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
-                className="w-full rounded-2xl bg-[#f5f6f3] px-4 py-3 text-sm focus:bg-[#eceee9] focus:outline-none"
+                className="w-full rounded-2xl bg-[#f6f7fc] px-4 py-3 text-sm focus:bg-[#eef0ff]/50 focus:outline-none"
               />
               <div className="flex justify-end gap-2 pt-2">
                 <button
                   type="button"
                   onClick={() => setShowModal(false)}
-                  className="rounded-full bg-[#f5f6f3] px-5 py-2.5 text-xs font-semibold text-[#141518]"
+                  className="rounded-2xl bg-[#f6f7fc] px-5 py-2.5 text-xs font-semibold text-[#18192b]"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="rounded-full bg-[#141518] px-5 py-2.5 text-xs font-semibold text-white"
+                  className="rounded-2xl bg-[#18192b] px-5 py-2.5 text-xs font-semibold text-white"
                 >
                   Publish Job
                 </button>

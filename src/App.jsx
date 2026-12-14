@@ -109,7 +109,7 @@ export default function App() {
   };
 
   const hrShell = (content) => (
-    <div className="flex min-h-screen bg-[#f5f6f3] text-[#141518]">
+    <div className="flex min-h-screen bg-[#f6f7fc] text-[#18192b]">
       <Sidebar
         activePage={activePage}
         onNavigate={(page) => {
@@ -160,7 +160,7 @@ export default function App() {
         <Route
           path="/login"
           element={
-            <div className="min-h-screen bg-[#f5f6f3]">
+            <div className="min-h-screen bg-[#f6f7fc]">
               <Navbar user={null} onLogout={handleLogout} />
               <AuthScreen onLogin={handleLogin} />
             </div>
@@ -170,7 +170,7 @@ export default function App() {
         <Route
           path="/candidate"
           element={
-            <div className="min-h-screen bg-[#f5f6f3]">
+            <div className="min-h-screen bg-[#f6f7fc]">
               <Navbar
                 user={
                   user?.role === 'candidate'

@@ -69,21 +69,19 @@ export default function ScreeningPage({ activeCompany, jobs }) {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-3xl font-medium tracking-[-0.03em] text-[#141518]">
-        Resume <span className="font-bold">Screening</span>
-      </h1>
+      <h1 className="text-2xl font-bold tracking-tight text-[#18192b]">Resume Screening</h1>
 
-      <div className="rounded-3xl bg-white p-6">
+      <div className="soft-card p-6">
         <div className="mb-4 flex flex-wrap gap-2">
           {companyJobs.map((j) => (
             <button
               key={j.id}
               type="button"
               onClick={() => setSelectedJobId(j.id)}
-              className={`rounded-full px-4 py-2 text-xs font-semibold transition-colors ${
+              className={`rounded-2xl px-4 py-2 text-xs font-semibold transition-colors ${
                 selectedJobId === j.id
-                  ? 'bg-[#141518] text-white'
-                  : 'bg-[#f5f6f3] text-[#141518] hover:bg-[#eceee9]'
+                  ? 'bg-[#6e6af6] text-white'
+                  : 'bg-[#f6f7fc] text-[#18192b] hover:bg-[#eef0ff]'
               }`}
             >
               {j.title}
@@ -103,15 +101,15 @@ export default function ScreeningPage({ activeCompany, jobs }) {
             processFiles(e.dataTransfer.files);
           }}
           className={`rounded-3xl border-2 border-dashed p-8 text-center transition-colors ${
-            isDragging ? 'border-[#141518] bg-[#e8ff70]/40' : 'border-zinc-300 bg-[#f5f6f3]'
+            isDragging ? 'border-[#6e6af6] bg-[#eef0ff]' : 'border-[#c7c9f9] bg-[#f8f8ff]'
           }`}
         >
-          <Upload size={26} className="mx-auto mb-2 text-[#141518]" />
-          <div className="text-sm font-bold text-[#141518]">
+          <Upload size={26} className="mx-auto mb-2 text-[#6e6af6]" />
+          <div className="text-sm font-bold text-[#18192b]">
             Drop PDF, DOCX, or Image resumes here
           </div>
           <div className="mt-4 flex flex-wrap justify-center gap-2.5">
-            <label className="cursor-pointer rounded-full bg-[#141518] px-5 py-2.5 text-xs font-semibold text-white hover:bg-zinc-800">
+            <label className="cursor-pointer rounded-2xl bg-[#18192b] px-5 py-2.5 text-xs font-semibold text-white hover:bg-[#2a2b44]">
               Select Files
               <input
                 type="file"
@@ -126,7 +124,7 @@ export default function ScreeningPage({ activeCompany, jobs }) {
               onClick={() =>
                 processFiles([{ name: 'Priya_Menon_Frontend.pdf' }, { name: 'Karan_Joshi_Scan.png' }])
               }
-              className="inline-flex items-center gap-1.5 rounded-full bg-[#e8ff70] px-5 py-2.5 text-xs font-bold text-[#141518]"
+              className="inline-flex items-center gap-1.5 rounded-2xl bg-[#6e6af6] px-5 py-2.5 text-xs font-semibold text-white hover:bg-[#5c58e6]"
             >
               <Sparkles size={14} />
               Simulate Batch
@@ -137,24 +135,24 @@ export default function ScreeningPage({ activeCompany, jobs }) {
 
       <div className="space-y-3">
         {queue.map((item) => (
-          <div key={item.id} className="rounded-3xl bg-[#eceee9] p-5">
+          <div key={item.id} className="soft-card p-5">
             <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-3">
-                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-[#141518]">
+                <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#eef0ff] text-[#6e6af6]">
                   <FileText size={17} />
                 </div>
                 <div>
-                  <div className="text-sm font-bold text-[#141518]">{item.fileName}</div>
-                  <div className="text-xs text-zinc-500">{item.type}</div>
+                  <div className="text-sm font-bold text-[#18192b]">{item.fileName}</div>
+                  <div className="text-xs text-slate-500">{item.type}</div>
                 </div>
               </div>
 
               {item.matchScore !== null ? (
-                <span className="tabular-nums rounded-full bg-[#e8ff70] px-3.5 py-1 text-xs font-bold text-[#141518]">
+                <span className="tabular-nums rounded-full bg-emerald-50 px-3.5 py-1 text-xs font-bold text-emerald-700">
                   {item.matchScore}% Match
                 </span>
               ) : (
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-1 text-xs font-semibold text-[#141518]">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#eef0ff] px-3.5 py-1 text-xs font-semibold text-[#6e6af6]">
                   <Loader2 size={13} className="animate-spin" />
                   Processing
                 </span>
@@ -167,11 +165,11 @@ export default function ScreeningPage({ activeCompany, jobs }) {
                 return (
                   <div
                     key={stage}
-                    className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-semibold ${
-                      done ? 'bg-[#141518] text-white' : 'bg-white/60 text-zinc-400'
+                    className={`flex items-center gap-1.5 rounded-2xl px-3 py-1.5 text-[11px] font-semibold ${
+                      done ? 'bg-[#6e6af6] text-white' : 'bg-[#f6f7fc] text-slate-400'
                     }`}
                   >
-                    <CheckCircle2 size={12} className={done ? 'text-[#e8ff70]' : 'text-zinc-300'} />
+                    <CheckCircle2 size={12} className={done ? 'text-white' : 'text-slate-300'} />
                     <span className="truncate">{stage}</span>
                   </div>
                 );
@@ -181,7 +179,7 @@ export default function ScreeningPage({ activeCompany, jobs }) {
             {item.skills.length > 0 && (
               <div className="flex flex-wrap gap-1.5">
                 {item.skills.map((sk) => (
-                  <span key={sk} className="rounded-full bg-white px-3 py-1 text-xs font-semibold text-[#141518]">
+                  <span key={sk} className="rounded-xl bg-[#eef0ff] px-3 py-1 text-xs font-semibold text-[#6e6af6]">
                     {sk}
                   </span>
                 ))}
