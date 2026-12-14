@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { toast } from 'sonner';
 import { Briefcase, Plus, Users, X } from 'lucide-react';
+import SpotlightCard from '../SpotlightCard';
 
 export default function JobsPage({ user, activeCompany, jobs, onAddJob, onToggleJobStatus }) {
   const [showModal, setShowModal] = useState(false);
@@ -64,7 +65,13 @@ export default function JobsPage({ user, activeCompany, jobs, onAddJob, onToggle
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         {companyJobs.map((job) => (
-          <div key={job.id} className="soft-card p-6">
+          <SpotlightCard
+            key={job.id}
+            theme="light"
+            spotlightColor="#6e6af6"
+            intensity={0.2}
+            spotlightSize={240}
+          >
             <div className="mb-3 flex items-start justify-between gap-3">
               <div>
                 <div className="flex flex-wrap items-center gap-2">
@@ -109,7 +116,7 @@ export default function JobsPage({ user, activeCompany, jobs, onAddJob, onToggle
               </span>
               <span>{job.createdBy}</span>
             </div>
-          </div>
+          </SpotlightCard>
         ))}
       </div>
 

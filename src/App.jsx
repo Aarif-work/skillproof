@@ -109,15 +109,14 @@ export default function App() {
   };
 
   const hrShell = (content) => (
-    <div className="flex min-h-screen bg-[#f6f7fc] text-[#18192b]">
+    <div className="flex min-h-screen bg-[#251f6b] text-[#18192b] lg:h-screen lg:overflow-hidden lg:py-1.5 lg:pr-1.5">
       <Sidebar
+        role="hr"
         activePage={activePage}
         onNavigate={(page) => {
           if (page !== 'candidates') setSelectedCandidateId(null);
           navigate(`/${page}`);
         }}
-        user={user}
-        activeCompany={activeCompany}
         onLogout={handleLogout}
         collapsed={sidebarCollapsed}
         onToggleCollapse={() => setSidebarCollapsed((c) => !c)}
@@ -125,7 +124,7 @@ export default function App() {
         onCloseMobile={() => setMobileNavOpen(false)}
       />
 
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div className="no-scrollbar flex min-w-0 flex-1 flex-col overflow-hidden bg-[#f6f7fc] lg:h-full lg:overflow-y-auto lg:rounded-[28px]">
         <TopHeader
           user={user}
           activeCompany={activeCompany}
@@ -148,7 +147,7 @@ export default function App() {
           onQuickCreateJob={() => navigate('/jobs')}
         />
 
-        <main className="mx-auto w-full max-w-7xl flex-1 p-4 sm:p-6 lg:p-8">{content}</main>
+        <main className="mx-auto w-full max-w-7xl flex-1 px-4 pb-6 pt-3 sm:px-6 lg:px-8 lg:pt-4">{content}</main>
       </div>
     </div>
   );
@@ -170,29 +169,38 @@ export default function App() {
         <Route
           path="/candidate"
           element={
-            <div className="min-h-screen bg-[#f6f7fc]">
-              <Navbar
-                user={
-                  user?.role === 'candidate'
-                    ? user
-                    : { role: 'candidate', name: 'Alex Rivera', email: 'alex.rivera@gmail.com' }
-                }
-                companies={companies}
-                activeCompanyId={activeCompanyId}
-                onSwitchCompany={setActiveCompanyId}
+            <div className="flex min-h-screen bg-[#251f6b] text-[#18192b] lg:h-screen lg:overflow-hidden lg:py-1.5 lg:pr-1.5">
+              <Sidebar
+                role="candidate"
+                activePage="candidate-roles"
+                onNavigate={() => navigate('/candidate')}
                 onLogout={handleLogout}
+                collapsed={sidebarCollapsed}
+                onToggleCollapse={() => setSidebarCollapsed((c) => !c)}
+                mobileOpen={mobileNavOpen}
+                onCloseMobile={() => setMobileNavOpen(false)}
               />
-              <CandidateFlow
-                user={
-                  user?.role === 'candidate'
-                    ? user
-                    : { role: 'candidate', name: 'Alex Rivera', email: 'alex.rivera@gmail.com' }
-                }
-                companies={companies}
-                jobs={jobs}
-                onSubmitCandidate={handleSubmitCandidate}
-                onSwitchToHrReview={handleSwitchToHrReview}
-              />
+              <div className="no-scrollbar flex min-w-0 flex-1 flex-col overflow-hidden bg-[#f6f7fc] lg:h-full lg:overflow-y-auto lg:rounded-[28px]">
+                <Navbar
+                  user={
+                    user?.role === 'candidate'
+                      ? user
+                      : { role: 'candidate', name: 'Alex Rivera', email: 'alex.rivera@gmail.com' }
+                  }
+                  onLogout={handleLogout}
+                />
+                <CandidateFlow
+                  user={
+                    user?.role === 'candidate'
+                      ? user
+                      : { role: 'candidate', name: 'Alex Rivera', email: 'alex.rivera@gmail.com' }
+                  }
+                  companies={companies}
+                  jobs={jobs}
+                  onSubmitCandidate={handleSubmitCandidate}
+                  onSwitchToHrReview={handleSwitchToHrReview}
+                />
+              </div>
             </div>
           }
         />

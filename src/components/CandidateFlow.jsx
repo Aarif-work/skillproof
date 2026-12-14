@@ -17,6 +17,7 @@ import {
   Upload,
   Zap,
 } from 'lucide-react';
+import SpotlightCard from './SpotlightCard';
 import { MCQ_QUESTIONS_BANK } from '../data/mockData';
 
 function ScoreRing({ percent, label, color = '#6e6af6' }) {
@@ -246,13 +247,17 @@ export default function CandidateFlow({
             ))}
           </div>
 
-          {/* Role Cards Grid */}
+          {/* Role Cards Grid with SpotlightCard */}
           <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
             {filteredJobs.map((job) => (
-              <div
+              <SpotlightCard
                 key={job.id}
+                theme="light"
+                spotlightColor="#6e6af6"
+                intensity={0.22}
+                spotlightSize={240}
                 onClick={() => handleOpenRole(job.id)}
-                className="soft-card group flex cursor-pointer flex-col justify-between p-6 transition-all hover:-translate-y-1 hover:ring-2 hover:ring-[#6e6af6]/40"
+                className="group flex cursor-pointer flex-col justify-between transition-transform hover:-translate-y-1"
               >
                 <div>
                   <div className="flex items-center justify-between gap-2">
@@ -298,7 +303,7 @@ export default function CandidateFlow({
                     </span>
                   </div>
                 </div>
-              </div>
+              </SpotlightCard>
             ))}
           </div>
         </div>

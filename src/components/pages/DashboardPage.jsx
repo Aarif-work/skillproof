@@ -9,6 +9,7 @@ import {
   Sparkles,
   Users,
 } from 'lucide-react';
+import SpotlightCard from '../SpotlightCard';
 
 function ProgressRing({ percent, color }) {
   const radius = 22;
@@ -81,11 +82,14 @@ export default function DashboardPage({
           ].map((card) => {
             const Icon = card.icon;
             return (
-              <button
+              <SpotlightCard
                 key={card.label}
-                type="button"
+                theme="light"
+                spotlightColor="#6e6af6"
+                intensity={0.22}
+                spotlightSize={200}
                 onClick={() => onNavigate(card.target)}
-                className="soft-card flex flex-col items-start justify-between p-5 text-left transition-transform hover:-translate-y-0.5"
+                className="flex cursor-pointer flex-col items-start justify-between p-5 text-left transition-transform hover:-translate-y-0.5"
               >
                 <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#eef0ff] text-[#6e6af6]">
                   <Icon size={20} />
@@ -94,7 +98,7 @@ export default function DashboardPage({
                   <div className="text-sm font-bold text-[#18192b]">{card.label}</div>
                   <div className="mt-0.5 text-xs text-slate-400">{card.sub}</div>
                 </div>
-              </button>
+              </SpotlightCard>
             );
           })}
         </div>
