@@ -37,6 +37,7 @@ export default function App() {
 
   const [selectedCandidateId, setSelectedCandidateId] = useState(null);
   const [globalSearch, setGlobalSearch] = useState('');
+  const [candidateTab, setCandidateTab] = useState('candidate-roles');
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
@@ -109,7 +110,7 @@ export default function App() {
   };
 
   const hrShell = (content) => (
-    <div className="flex min-h-screen bg-[#251f6b] text-[#18192b] lg:h-screen lg:overflow-hidden lg:py-1.5 lg:pr-1.5">
+    <div className="flex min-h-screen bg-[#251f6b] text-[#18192b] lg:h-screen lg:overflow-hidden lg:py-1.5">
       <Sidebar
         role="hr"
         activePage={activePage}
@@ -124,7 +125,7 @@ export default function App() {
         onCloseMobile={() => setMobileNavOpen(false)}
       />
 
-      <div className="no-scrollbar flex min-w-0 flex-1 flex-col overflow-hidden bg-[#f6f7fc] lg:h-full lg:overflow-y-auto lg:rounded-[28px]">
+      <div className="no-scrollbar flex min-w-0 flex-1 flex-col overflow-hidden bg-[#f6f7fc] lg:h-full lg:overflow-y-auto lg:rounded-l-[28px]">
         <TopHeader
           user={user}
           activeCompany={activeCompany}
@@ -169,18 +170,16 @@ export default function App() {
         <Route
           path="/candidate"
           element={
-            <div className="flex min-h-screen bg-[#251f6b] text-[#18192b] lg:h-screen lg:overflow-hidden lg:py-1.5 lg:pr-1.5">
+            <div className="flex min-h-screen bg-[#251f6b] text-[#18192b] lg:h-screen lg:overflow-hidden lg:py-1.5">
               <Sidebar
                 role="candidate"
-                activePage="candidate-roles"
-                onNavigate={() => navigate('/candidate')}
+                activePage={candidateTab}
+                onNavigate={(tab) => setCandidateTab(tab)}
                 onLogout={handleLogout}
-                collapsed={sidebarCollapsed}
-                onToggleCollapse={() => setSidebarCollapsed((c) => !c)}
                 mobileOpen={mobileNavOpen}
                 onCloseMobile={() => setMobileNavOpen(false)}
               />
-              <div className="no-scrollbar flex min-w-0 flex-1 flex-col overflow-hidden bg-[#f6f7fc] lg:h-full lg:overflow-y-auto lg:rounded-[28px]">
+              <div className="no-scrollbar flex min-w-0 flex-1 flex-col overflow-hidden bg-[#f6f7fc] lg:h-full lg:overflow-y-auto lg:rounded-l-[28px]">
                 <Navbar
                   user={
                     user?.role === 'candidate'
@@ -197,6 +196,8 @@ export default function App() {
                   }
                   companies={companies}
                   jobs={jobs}
+                  candidates={candidates}
+                  activeTab={candidateTab}
                   onSubmitCandidate={handleSubmitCandidate}
                   onSwitchToHrReview={handleSwitchToHrReview}
                 />

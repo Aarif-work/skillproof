@@ -2,6 +2,7 @@ import {
   Briefcase,
   Building2,
   FileSearch,
+  History,
   LayoutDashboard,
   LogOut,
   Sparkles,
@@ -19,6 +20,7 @@ const HR_NAV_ITEMS = [
 
 const CANDIDATE_NAV_ITEMS = [
   { id: 'candidate-roles', label: 'Open Roles', icon: Briefcase },
+  { id: 'candidate-history', label: 'History', icon: History },
 ];
 
 export default function Sidebar({

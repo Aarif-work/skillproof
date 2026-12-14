@@ -24,6 +24,77 @@ function ScoreRing({ percent, label, color = '#6e6af6' }) {
   const radius = 28;
   const circumference = 2 * Math.PI * radius;
   const offset = circumference - (percent / 100) * circumference;
+  if (activeTab === 'candidate-history') {
+    const myHistory = candidates.filter(
+      (c) => c.email === user.email || c.name === user.name
+    );
+
+    return (
+      <div className="mx-auto max-w-5xl space-y-6 px-6 py-8">
+        <div>
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#eef0ff] px-3 py-1 text-xs font-bold text-[#6e6af6]">
+            <Sparkles size={12} />
+            {user.name}
+          </span>
+          <h1 className="mt-2 text-2xl font-bold tracking-tight text-[#18192b]">
+            Application History
+          </h1>
+        </div>
+
+        {myHistory.length === 0 ? (
+          <div className="soft-card p-10 text-center">
+            <FileText size={32} className="mx-auto mb-3 text-[#6e6af6]" />
+            <div className="text-base font-bold text-[#18192b]">No applications yet</div>
+            <p className="mt-1 text-sm text-slate-500">
+              Select a role, upload your resume, and complete the MCQ test to see your history here.
+            </p>
+          </div>
+        ) : (
+          <div className="space-y-4">
+            {myHistory.map((item) => {
+              const job = jobs.find((j) => j.id === item.jobId);
+              return (
+                <div
+                  key={item.id}
+                  className="soft-card flex flex-wrap items-center justify-between gap-4 p-6"
+                >
+                  <div className="flex items-center gap-4">
+                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#eef0ff] text-[#6e6af6]">
+                      <Briefcase size={20} />
+                    </div>
+                    <div>
+                      <div className="text-base font-bold text-[#18192b]">
+                        {job?.title || 'Applied Role'}
+                      </div>
+                      <div className="mt-0.5 text-xs text-slate-500">
+                        Resume: {item.resumeFile} · Match: {item.matchScore}%
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-3">
+                    <span className="tabular-nums rounded-full bg-[#eef0ff] px-3.5 py-1.5 text-xs font-bold text-[#6e6af6]">
+                      MCQ Score: {item.interviewScore}%
+                    </span>
+                    <span
+                      className={`rounded-full px-3.5 py-1.5 text-xs font-bold ${
+                        item.recommendation === 'Shortlisted'
+                          ? 'bg-emerald-50 text-emerald-700'
+                          : 'bg-amber-50 text-amber-700'
+                      }`}
+                    >
+                      {item.recommendation}
+                    </span>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </div>
+    );
+  }
+
   return (
     <div className="flex items-center gap-3">
       <div className="relative flex h-16 w-16 shrink-0 items-center justify-center">
@@ -52,6 +123,8 @@ export default function CandidateFlow({
   user,
   companies,
   jobs,
+  candidates = [],
+  activeTab = 'candidate-roles',
   onSubmitCandidate,
   onSwitchToHrReview,
 }) {
@@ -200,6 +273,77 @@ export default function CandidateFlow({
       toast.success('Your mark and resume have been sent to HR!');
     }
   };
+
+  if (activeTab === 'candidate-history') {
+    const myHistory = candidates.filter(
+      (c) => c.email === user.email || c.name === user.name
+    );
+
+    return (
+      <div className="mx-auto max-w-5xl space-y-6 px-6 py-8">
+        <div>
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#eef0ff] px-3 py-1 text-xs font-bold text-[#6e6af6]">
+            <Sparkles size={12} />
+            {user.name}
+          </span>
+          <h1 className="mt-2 text-2xl font-bold tracking-tight text-[#18192b]">
+            Application History
+          </h1>
+        </div>
+
+        {myHistory.length === 0 ? (
+          <div className="soft-card p-10 text-center">
+            <FileText size={32} className="mx-auto mb-3 text-[#6e6af6]" />
+            <div className="text-base font-bold text-[#18192b]">No applications yet</div>
+            <p className="mt-1 text-sm text-slate-500">
+              Select a role, upload your resume, and complete the MCQ test to see your history here.
+            </p>
+          </div>
+        ) : (
+          <div className="space-y-4">
+            {myHistory.map((item) => {
+              const job = jobs.find((j) => j.id === item.jobId);
+              return (
+                <div
+                  key={item.id}
+                  className="soft-card flex flex-wrap items-center justify-between gap-4 p-6"
+                >
+                  <div className="flex items-center gap-4">
+                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#eef0ff] text-[#6e6af6]">
+                      <Briefcase size={20} />
+                    </div>
+                    <div>
+                      <div className="text-base font-bold text-[#18192b]">
+                        {job?.title || 'Applied Role'}
+                      </div>
+                      <div className="mt-0.5 text-xs text-slate-500">
+                        Resume: {item.resumeFile} · Match: {item.matchScore}%
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-3">
+                    <span className="tabular-nums rounded-full bg-[#eef0ff] px-3.5 py-1.5 text-xs font-bold text-[#6e6af6]">
+                      MCQ Score: {item.interviewScore}%
+                    </span>
+                    <span
+                      className={`rounded-full px-3.5 py-1.5 text-xs font-bold ${
+                        item.recommendation === 'Shortlisted'
+                          ? 'bg-emerald-50 text-emerald-700'
+                          : 'bg-amber-50 text-amber-700'
+                      }`}
+                    >
+                      {item.recommendation}
+                    </span>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </div>
+    );
+  }
 
   return (
     <div className="mx-auto max-w-6xl space-y-6 px-6 py-8">
@@ -596,7 +740,78 @@ export default function CandidateFlow({
             <div className="mt-5 space-y-2.5">
               {currentQuestion.options.map((opt, idx) => {
                 const selected = selectedOption === idx;
-                return (
+                if (activeTab === 'candidate-history') {
+    const myHistory = candidates.filter(
+      (c) => c.email === user.email || c.name === user.name
+    );
+
+    return (
+      <div className="mx-auto max-w-5xl space-y-6 px-6 py-8">
+        <div>
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#eef0ff] px-3 py-1 text-xs font-bold text-[#6e6af6]">
+            <Sparkles size={12} />
+            {user.name}
+          </span>
+          <h1 className="mt-2 text-2xl font-bold tracking-tight text-[#18192b]">
+            Application History
+          </h1>
+        </div>
+
+        {myHistory.length === 0 ? (
+          <div className="soft-card p-10 text-center">
+            <FileText size={32} className="mx-auto mb-3 text-[#6e6af6]" />
+            <div className="text-base font-bold text-[#18192b]">No applications yet</div>
+            <p className="mt-1 text-sm text-slate-500">
+              Select a role, upload your resume, and complete the MCQ test to see your history here.
+            </p>
+          </div>
+        ) : (
+          <div className="space-y-4">
+            {myHistory.map((item) => {
+              const job = jobs.find((j) => j.id === item.jobId);
+              return (
+                <div
+                  key={item.id}
+                  className="soft-card flex flex-wrap items-center justify-between gap-4 p-6"
+                >
+                  <div className="flex items-center gap-4">
+                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#eef0ff] text-[#6e6af6]">
+                      <Briefcase size={20} />
+                    </div>
+                    <div>
+                      <div className="text-base font-bold text-[#18192b]">
+                        {job?.title || 'Applied Role'}
+                      </div>
+                      <div className="mt-0.5 text-xs text-slate-500">
+                        Resume: {item.resumeFile} · Match: {item.matchScore}%
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-3">
+                    <span className="tabular-nums rounded-full bg-[#eef0ff] px-3.5 py-1.5 text-xs font-bold text-[#6e6af6]">
+                      MCQ Score: {item.interviewScore}%
+                    </span>
+                    <span
+                      className={`rounded-full px-3.5 py-1.5 text-xs font-bold ${
+                        item.recommendation === 'Shortlisted'
+                          ? 'bg-emerald-50 text-emerald-700'
+                          : 'bg-amber-50 text-amber-700'
+                      }`}
+                    >
+                      {item.recommendation}
+                    </span>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </div>
+    );
+  }
+
+  return (
                   <button
                     key={opt}
                     type="button"
