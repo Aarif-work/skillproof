@@ -1,17 +1,51 @@
 import { useState } from 'react';
 import { toast } from 'sonner';
 import {
+  ArrowLeft,
   ArrowRight,
+  ArrowUpRight,
   Brain,
+  Briefcase,
+  Building2,
   CheckCircle2,
+  Clock,
   FileText,
+  GraduationCap,
+  MapPin,
+  Search,
   Sparkles,
   Upload,
   Zap,
 } from 'lucide-react';
-import { ADAPTIVE_QUESTIONS_BANK } from '../data/mockData';
+import { MCQ_QUESTIONS_BANK } from '../data/mockData';
 
-const STEPS = ['Upload Resume', 'AI Match', 'Interview', 'Done'];
+function ScoreRing({ percent, label, color = '#6e6af6' }) {
+  const radius = 28;
+  const circumference = 2 * Math.PI * radius;
+  const offset = circumference - (percent / 100) * circumference;
+  return (
+    <div className="flex items-center gap-3">
+      <div className="relative flex h-16 w-16 shrink-0 items-center justify-center">
+        <svg className="h-16 w-16 -rotate-90" viewBox="0 0 68 68">
+          <circle cx="34" cy="34" r={radius} fill="none" stroke="#eef0ff" strokeWidth="6" />
+          <circle
+            cx="34"
+            cy="34"
+            r={radius}
+            fill="none"
+            stroke={color}
+            strokeWidth="6"
+            strokeDasharray={circumference}
+            strokeDashoffset={offset}
+            strokeLinecap="round"
+          />
+        </svg>
+        <span className="tabular-nums absolute text-sm font-bold text-[#18192b]">{percent}%</span>
+      </div>
+      {label && <span className="text-xs font-semibold text-slate-500">{label}</span>}
+    </div>
+  );
+}
 
 export default function CandidateFlow({
   user,
@@ -20,8 +54,12 @@ export default function CandidateFlow({
   onSubmitCandidate,
   onSwitchToHrReview,
 }) {
-  const [step, setStep] = useState(0);
+  // view: 'browse' | 'detail' | 'upload' | 'match' | 'mcq' | 'done'
+  const [view, setView] = useState('browse');
+  const [roleSearch, setRoleSearch] = useState('');
+  const [deptFilter, setDeptFilter] = useState('All');
   const [selectedJobId, setSelectedJobId] = useState(jobs[0]?.id || '');
+
   const [fileName, setFileName] = useState('');
   const [fileType, setFileType] = useState('');
   const [fileSize, setFileSize] = useState('');
@@ -29,22 +67,43 @@ export default function CandidateFlow({
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [analysisStage, setAnalysisStage] = useState('');
 
+  // MCQ state
   const [questionIndex, setQuestionIndex] = useState(0);
-  const [difficulty, setDifficulty] = useState('Medium');
-  const [answer, setAnswer] = useState('');
-  const [transcript, setTranscript] = useState([]);
+  const [selectedOption, setSelectedOption] = useState(null);
+  const [answers, setAnswers] = useState([]);
+  const [correctCount, setCorrectCount] = useState(0);
+  const [finalScore, setFinalScore] = useState(0);
 
   const selectedJob = jobs.find((j) => j.id === selectedJobId) || jobs[0];
-  const targetCompany = companies.find((c) => c.id === selectedJob?.companyId);
+  const targetCompany = companies.find((c) => c.id === selectedJob?.companyId) || companies[0];
+
+  const departments = ['All', ...Array.from(new Set(jobs.map((j) => j.department)))];
+
+  const filteredJobs = jobs.filter((j) => {
+    const q = roleSearch.toLowerCase();
+    const matchesSearch =
+      !q ||
+      j.title.toLowerCase().includes(q) ||
+      j.description.toLowerCase().includes(q) ||
+      j.requiredSkills.some((s) => s.toLowerCase().includes(q));
+    const matchesDept = deptFilter === 'All' || j.department === deptFilter;
+    return matchesSearch && matchesDept;
+  });
 
   const extractedProfile = {
-    skills: ['React', 'TypeScript', 'Node.js', 'Firebase', 'Tailwind CSS'],
+    skills: ['React', 'TypeScript', 'Node.js', 'Firebase', 'Tailwind CSS', 'REST APIs'],
     experience: '3 years · Full-Stack Developer at AppCraft Studio',
     education: 'B.Tech in Computer Science',
     projects: [
       'AI Resume Screener (React + Gemini API)',
       'Real-Time Task Board (Firebase + WebSockets)',
     ],
+  };
+
+  const handleOpenRole = (jobId) => {
+    setSelectedJobId(jobId);
+    setView('detail');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const applyFile = (file) => {
@@ -65,54 +124,50 @@ export default function CandidateFlow({
 
   const handleAnalyzeResume = () => {
     if (!fileName) {
-      toast.error('Please upload a resume or use the sample resume.');
+      toast.error('Please upload your resume or use the sample resume first.');
       return;
     }
     setIsAnalyzing(true);
-    setAnalysisStage(`Extracting text (${fileType})...`);
-    setTimeout(() => setAnalysisStage('Matching skills with Gemini AI...'), 350);
+    setAnalysisStage(`Extracting keywords from ${fileType} resume...`);
+    setTimeout(() => setAnalysisStage(`Matching keywords with ${selectedJob.title}...`), 350);
     setTimeout(() => {
       setIsAnalyzing(false);
       setAnalysisStage('');
-      setStep(1);
-      toast.success('Resume matched');
+      setView('match');
+      toast.success('Resume keywords extracted & matched!');
     }, 800);
   };
 
-  const currentQuestion = ADAPTIVE_QUESTIONS_BANK[questionIndex];
+  const currentQuestion = MCQ_QUESTIONS_BANK[questionIndex];
 
-  const handleSubmitAnswer = () => {
-    if (answer.trim().length < 15) {
-      toast.error('Please enter at least 15 characters.');
+  const handleNextMcq = () => {
+    if (selectedOption === null) {
+      toast.error('Please select an answer option.');
       return;
     }
 
-    const wordCount = answer.trim().split(/\s+/).length;
-    const nextDifficulty = wordCount > 22 ? 'Hard' : wordCount < 10 ? 'Easy' : 'Medium';
-    const aiScore = wordCount > 22 ? 90 : wordCount > 14 ? 82 : 71;
+    const isCorrect = selectedOption === currentQuestion.correctIndex;
+    const entry = {
+      difficulty: currentQuestion.difficulty,
+      topic: currentQuestion.topic,
+      question: currentQuestion.question,
+      answer: `${currentQuestion.options[selectedOption]} (${isCorrect ? 'Correct' : 'Incorrect'})`,
+      aiScore: isCorrect ? 100 : 0,
+    };
 
-    const updatedTranscript = [
-      ...transcript,
-      {
-        difficulty,
-        topic: currentQuestion.topic,
-        question: currentQuestion.question,
-        answer: answer.trim(),
-        aiScore,
-      },
-    ];
+    const updatedAnswers = [...answers, entry];
+    const nextCorrect = correctCount + (isCorrect ? 1 : 0);
 
-    setTranscript(updatedTranscript);
-    setAnswer('');
+    setAnswers(updatedAnswers);
+    setCorrectCount(nextCorrect);
+    setSelectedOption(null);
 
-    if (questionIndex + 1 < ADAPTIVE_QUESTIONS_BANK.length) {
-      setDifficulty(nextDifficulty);
+    if (questionIndex + 1 < MCQ_QUESTIONS_BANK.length) {
       setQuestionIndex(questionIndex + 1);
-      toast.info(`Difficulty adjusted to ${nextDifficulty}`);
     } else {
-      const avgScore = Math.round(
-        updatedTranscript.reduce((acc, item) => acc + item.aiScore, 0) / updatedTranscript.length
-      );
+      const pct = Math.round((nextCorrect / MCQ_QUESTIONS_BANK.length) * 100);
+      setFinalScore(pct);
+
       onSubmitCandidate({
         id: `cand-${Date.now()}`,
         companyId: selectedJob.companyId,
@@ -127,181 +182,360 @@ export default function CandidateFlow({
           .slice(0, 2),
         resumeFile: fileName,
         matchScore: 87,
-        interviewScore: avgScore,
-        recommendation: avgScore >= 85 ? 'Shortlisted' : 'Pending Review',
+        interviewScore: pct,
+        recommendation: pct >= 80 ? 'Shortlisted' : 'Pending Review',
         status: 'Completed',
         extractedProfile,
         skillScores: [
-          { skill: 'React & Frontend', score: Math.min(96, avgScore + 4) },
-          { skill: 'System & State', score: avgScore },
-          { skill: 'Problem Solving', score: Math.max(70, avgScore - 3) },
+          { skill: 'React & Frontend', score: Math.min(96, pct + 5) },
+          { skill: 'Backend & APIs', score: pct },
+          { skill: 'Cloud & Security', score: Math.max(60, pct - 5) },
         ],
-        explanation: `${user.name} completed the adaptive pre-screening for ${selectedJob.title} at ${targetCompany?.name}.`,
-        transcript: updatedTranscript,
+        explanation: `${user.name} scored ${nextCorrect}/${MCQ_QUESTIONS_BANK.length} (${pct}%) on the technical MCQ pre-screening for ${selectedJob.title} at ${targetCompany?.name}.`,
+        transcript: updatedAnswers,
       });
-      setStep(3);
-      toast.success('Assessment complete!');
+
+      setView('done');
+      toast.success('Your mark and resume have been sent to HR!');
     }
   };
 
   return (
-    <div className="mx-auto max-w-3xl px-6 py-10">
-      {/* Compact Stepper */}
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200/80 bg-white px-5 py-3.5 shadow-xs">
-        {STEPS.map((label, idx) => {
-          const active = idx === step;
-          const done = idx < step;
-          return (
-            <div key={label} className="flex items-center gap-2">
-              <div
-                className={`flex h-6 w-6 items-center justify-center rounded-full text-xs font-bold ${
-                  done
-                    ? 'bg-emerald-600 text-white'
-                    : active
-                    ? 'bg-indigo-600 text-white'
-                    : 'bg-slate-100 text-slate-500'
-                }`}
-              >
-                {done ? '✓' : idx + 1}
-              </div>
-              <span
-                className={`text-xs font-semibold ${
-                  active ? 'text-slate-900' : 'text-slate-400'
-                }`}
-              >
-                {label}
+    <div className="mx-auto max-w-6xl space-y-6 px-6 py-8">
+      {/* VIEW 1: BROWSE ALL OPEN ROLE CARDS */}
+      {view === 'browse' && (
+        <div className="space-y-6">
+          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+            <div>
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#eef0ff] px-3 py-1 text-xs font-bold text-[#6e6af6]">
+                <Building2 size={12} />
+                {targetCompany?.name} Careers
               </span>
+              <h1 className="mt-2 text-3xl font-bold tracking-tight text-[#18192b]">
+                Open Roles at {targetCompany?.name}
+              </h1>
             </div>
-          );
-        })}
-      </div>
 
-      {/* Step 0: Upload */}
-      {step === 0 && (
-        <div className="rounded-2xl border border-slate-200/80 bg-white p-7 shadow-sm">
-          <h2 className="text-lg font-bold text-slate-900">Select Role &amp; Upload Resume</h2>
-          <p className="mt-1 text-sm text-slate-500">PDF, DOCX, or Image (OCR) supported.</p>
-
-          <div className="mt-5">
-            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
-              {jobs.map((job) => {
-                const active = selectedJobId === job.id;
-                return (
-                  <button
-                    key={job.id}
-                    type="button"
-                    onClick={() => setSelectedJobId(job.id)}
-                    className={`rounded-xl border p-3 text-left transition-colors ${
-                      active
-                        ? 'border-indigo-600 bg-indigo-50/70'
-                        : 'border-slate-200 bg-slate-50/60 hover:bg-slate-100/70'
-                    }`}
-                  >
-                    <div className="text-xs font-bold text-slate-900">{job.title}</div>
-                    <div className="mt-1 text-[11px] text-slate-500">{job.experience}</div>
-                  </button>
-                );
-              })}
+            <div className="soft-card flex w-full items-center gap-2.5 px-4 py-2.5 sm:w-80">
+              <Search size={15} className="text-slate-400" />
+              <input
+                type="text"
+                value={roleSearch}
+                onChange={(e) => setRoleSearch(e.target.value)}
+                placeholder="Search role or skill..."
+                className="w-full bg-transparent text-sm text-[#18192b] placeholder:text-slate-400 focus:outline-none"
+              />
             </div>
           </div>
 
-          <div
-            onDragOver={(e) => {
-              e.preventDefault();
-              setIsDragging(true);
-            }}
-            onDragLeave={() => setIsDragging(false)}
-            onDrop={(e) => {
-              e.preventDefault();
-              setIsDragging(false);
-              applyFile(e.dataTransfer.files?.[0]);
-            }}
-            className={`mt-5 rounded-2xl border-2 border-dashed p-8 text-center transition-colors ${
-              isDragging ? 'border-indigo-500 bg-indigo-50/50' : 'border-slate-300 bg-slate-50/60'
-            }`}
-          >
-            <Upload size={26} className="mx-auto mb-2 text-indigo-600" />
-            <div className="text-sm font-semibold text-slate-900">
-              {fileName || 'Drop resume here or browse'}
-            </div>
-            <div className="mt-4 flex flex-wrap justify-center gap-2.5">
-              <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50">
-                <FileText size={14} />
-                Choose File
-                <input
-                  type="file"
-                  accept=".pdf,.docx,.png,.jpg,.jpeg"
-                  onChange={(e) => applyFile(e.target.files?.[0])}
-                  className="hidden"
-                />
-              </label>
+          {/* Department Filter Pills */}
+          <div className="flex flex-wrap gap-2">
+            {departments.map((dept) => (
               <button
+                key={dept}
                 type="button"
-                onClick={handleUseSampleResume}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                onClick={() => setDeptFilter(dept)}
+                className={`rounded-2xl px-4 py-2 text-xs font-semibold transition-colors ${
+                  deptFilter === dept
+                    ? 'bg-[#6e6af6] text-white shadow-sm'
+                    : 'bg-white text-slate-600 shadow-2xs hover:bg-[#eef0ff] hover:text-[#6e6af6]'
+                }`}
               >
-                <Sparkles size={14} className="text-indigo-600" />
-                Use Sample
+                {dept}
               </button>
-            </div>
-            {fileType && (
-              <div className="mt-3 text-xs font-medium text-emerald-700">
-                Ready: {fileType} {fileSize && `· ${fileSize}`}
-              </div>
-            )}
+            ))}
           </div>
 
-          {analysisStage && (
-            <div className="mt-4 rounded-xl bg-indigo-50 px-4 py-2.5 text-xs font-semibold text-indigo-700">
-              {analysisStage}
-            </div>
-          )}
+          {/* Role Cards Grid */}
+          <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+            {filteredJobs.map((job) => (
+              <div
+                key={job.id}
+                onClick={() => handleOpenRole(job.id)}
+                className="soft-card group flex cursor-pointer flex-col justify-between p-6 transition-all hover:-translate-y-1 hover:ring-2 hover:ring-[#6e6af6]/40"
+              >
+                <div>
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#eef0ff] text-[#6e6af6]">
+                      <Briefcase size={19} />
+                    </div>
+                    <span className="rounded-full bg-[#f6f7fc] px-3 py-1 text-[11px] font-semibold text-slate-600">
+                      {job.experience}
+                    </span>
+                  </div>
 
-          <div className="mt-6 flex justify-end">
-            <button
-              type="button"
-              onClick={handleAnalyzeResume}
-              disabled={isAnalyzing}
-              className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-50"
-            >
-              {isAnalyzing ? 'Analyzing...' : 'Analyze & Match'}
-              <ArrowRight size={15} />
-            </button>
+                  <h2 className="mt-4 text-base font-bold text-[#18192b] group-hover:text-[#6e6af6]">
+                    {job.title}
+                  </h2>
+                  <div className="mt-1 flex items-center gap-1.5 text-xs text-slate-400">
+                    <MapPin size={12} />
+                    <span>{job.department} · {job.location}</span>
+                  </div>
+
+                  <p className="mt-3 text-xs leading-relaxed text-slate-600">
+                    {job.description}
+                  </p>
+                </div>
+
+                <div className="mt-5 space-y-4">
+                  <div className="flex flex-wrap gap-1.5">
+                    {job.requiredSkills.slice(0, 4).map((sk) => (
+                      <span
+                        key={sk}
+                        className="rounded-xl bg-[#eef0ff] px-2.5 py-1 text-[11px] font-semibold text-[#6e6af6]"
+                      >
+                        {sk}
+                      </span>
+                    ))}
+                  </div>
+
+                  <div className="flex items-center justify-between border-t border-slate-100 pt-3.5">
+                    <span className="text-xs font-semibold text-slate-400">
+                      {job.applicantsCount} applicants
+                    </span>
+                    <span className="inline-flex items-center gap-1 text-xs font-bold text-[#6e6af6]">
+                      View Role <ArrowUpRight size={14} />
+                    </span>
+                  </div>
+                </div>
+              </div>
+            ))}
           </div>
         </div>
       )}
 
-      {/* Step 1: AI Match */}
-      {step === 1 && (
-        <div className="rounded-2xl border border-slate-200/80 bg-white p-7 shadow-sm">
-          <div className="flex flex-wrap items-center justify-between gap-4">
-            <div>
-              <span className="inline-flex items-center gap-1 rounded-full bg-indigo-50 px-2.5 py-0.5 text-xs font-semibold text-indigo-600">
-                <Brain size={12} />
-                AI Match
-              </span>
-              <h2 className="mt-1.5 text-lg font-bold text-slate-900">{selectedJob?.title}</h2>
-            </div>
-            <div className="rounded-xl bg-emerald-50 px-4 py-2 text-center">
-              <div className="text-[11px] font-semibold text-emerald-700">Match Score</div>
-              <div className="tabular-nums text-2xl font-bold text-emerald-700">87%</div>
+      {/* VIEW 2: INSIDE THAT COMPANY WORK / ROLE DETAIL */}
+      {view === 'detail' && selectedJob && (
+        <div className="mx-auto max-w-4xl space-y-5">
+          <button
+            type="button"
+            onClick={() => setView('browse')}
+            className="inline-flex items-center gap-2 rounded-2xl bg-white px-4 py-2 text-xs font-semibold text-[#18192b] shadow-xs hover:bg-[#eef0ff]"
+          >
+            <ArrowLeft size={14} />
+            Back to Open Roles
+          </button>
+
+          <div className="soft-card p-7 sm:p-8">
+            <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-center">
+              <div className="flex items-start gap-4">
+                <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-[#6e6af6] text-white shadow-sm">
+                  <Briefcase size={24} />
+                </div>
+                <div>
+                  <span className="rounded-full bg-[#eef0ff] px-3 py-0.5 text-[11px] font-bold text-[#6e6af6]">
+                    {selectedJob.department}
+                  </span>
+                  <h1 className="mt-1.5 text-2xl font-bold text-[#18192b]">{selectedJob.title}</h1>
+                  <div className="mt-1 flex flex-wrap items-center gap-3 text-xs text-slate-500">
+                    <span className="inline-flex items-center gap-1">
+                      <Building2 size={13} /> {targetCompany?.name}
+                    </span>
+                    <span className="inline-flex items-center gap-1">
+                      <MapPin size={13} /> {selectedJob.location}
+                    </span>
+                    <span className="inline-flex items-center gap-1">
+                      <Clock size={13} /> {selectedJob.experience}
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setView('upload')}
+                className="inline-flex shrink-0 items-center justify-center gap-2 rounded-2xl bg-[#18192b] px-6 py-3.5 text-sm font-semibold text-white shadow-sm hover:bg-[#2a2b44]"
+              >
+                Apply Now
+                <ArrowRight size={16} />
+              </button>
             </div>
           </div>
 
-          <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <div className="rounded-xl bg-slate-50 p-4">
-              <div className="mb-2 text-[11px] font-bold uppercase text-slate-400">Skills</div>
+          <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
+            <div className="soft-card space-y-4 p-6 md:col-span-2">
+              <h2 className="text-base font-bold text-[#18192b]">What You&apos;ll Work On</h2>
+              <p className="text-sm leading-relaxed text-slate-600">{selectedJob.description}</p>
+              <ul className="space-y-2 text-sm text-slate-600">
+                <li className="flex items-start gap-2">
+                  <CheckCircle2 size={16} className="mt-0.5 shrink-0 text-[#6e6af6]" />
+                  <span>Collaborate with {selectedJob.department} engineers at {targetCompany?.name}.</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <CheckCircle2 size={16} className="mt-0.5 shrink-0 text-[#6e6af6]" />
+                  <span>Complete a quick AI resume keyword check and 5-question technical MCQ.</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <CheckCircle2 size={16} className="mt-0.5 shrink-0 text-[#6e6af6]" />
+                  <span>Your score and resume go directly to {targetCompany?.hr?.name} (HR Lead).</span>
+                </li>
+              </ul>
+            </div>
+
+            <div className="soft-card flex flex-col justify-between p-6">
+              <div>
+                <h2 className="mb-3 text-base font-bold text-[#18192b]">Required Skills</h2>
+                <div className="flex flex-wrap gap-2">
+                  {selectedJob.requiredSkills.map((sk) => (
+                    <span
+                      key={sk}
+                      className="rounded-xl bg-[#eef0ff] px-3 py-1.5 text-xs font-semibold text-[#6e6af6]"
+                    >
+                      {sk}
+                    </span>
+                  ))}
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setView('upload')}
+                className="mt-6 flex w-full items-center justify-center gap-2 rounded-2xl bg-[#6e6af6] py-3 text-xs font-bold text-white hover:bg-[#5c58e6]"
+              >
+                Next: Upload Resume <ArrowRight size={14} />
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* VIEW 3: UPLOAD RESUME */}
+      {view === 'upload' && (
+        <div className="mx-auto max-w-3xl space-y-5">
+          <button
+            type="button"
+            onClick={() => setView('detail')}
+            className="inline-flex items-center gap-2 rounded-2xl bg-white px-4 py-2 text-xs font-semibold text-[#18192b] shadow-xs hover:bg-[#eef0ff]"
+          >
+            <ArrowLeft size={14} />
+            Back to Role Details
+          </button>
+
+          <div className="soft-card p-7">
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <span className="text-xs font-bold text-[#6e6af6]">Step 1 of 3 · {selectedJob?.title}</span>
+                <h2 className="mt-0.5 text-xl font-bold text-[#18192b]">Upload Your Resume</h2>
+              </div>
+            </div>
+
+            <div
+              onDragOver={(e) => {
+                e.preventDefault();
+                setIsDragging(true);
+              }}
+              onDragLeave={() => setIsDragging(false)}
+              onDrop={(e) => {
+                e.preventDefault();
+                setIsDragging(false);
+                applyFile(e.dataTransfer.files?.[0]);
+              }}
+              className={`rounded-3xl border-2 border-dashed p-9 text-center transition-colors ${
+                isDragging ? 'border-[#6e6af6] bg-[#eef0ff]' : 'border-[#c7c9f9] bg-[#f8f8ff]'
+              }`}
+            >
+              <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-[#6e6af6] text-white shadow-sm">
+                <Upload size={20} />
+              </div>
+              <div className="text-sm font-bold text-[#18192b]">
+                {fileName || 'Drag & drop your resume to extract keywords'}
+              </div>
+              <div className="mt-1 text-xs text-slate-500">PDF · DOCX · PNG / JPG (OCR)</div>
+
+              <div className="mt-5 flex flex-wrap justify-center gap-2.5">
+                <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-2xl bg-[#18192b] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[#2a2b44]">
+                  <FileText size={14} />
+                  Choose File
+                  <input
+                    type="file"
+                    accept=".pdf,.docx,.png,.jpg,.jpeg"
+                    onChange={(e) => applyFile(e.target.files?.[0])}
+                    className="hidden"
+                  />
+                </label>
+                <button
+                  type="button"
+                  onClick={handleUseSampleResume}
+                  className="inline-flex items-center gap-1.5 rounded-2xl bg-white px-4 py-2.5 text-xs font-semibold text-[#6e6af6] shadow-xs hover:bg-[#eef0ff]"
+                >
+                  <Sparkles size={14} />
+                  Use Sample Resume
+                </button>
+              </div>
+
+              {fileType && (
+                <div className="mt-4 inline-flex items-center gap-2 rounded-full bg-emerald-50 px-3.5 py-1 text-xs font-bold text-emerald-700">
+                  <CheckCircle2 size={13} />
+                  Ready: {fileType} {fileSize && `· ${fileSize}`}
+                </div>
+              )}
+            </div>
+
+            {analysisStage && (
+              <div className="mt-4 rounded-2xl bg-[#eef0ff] px-4 py-3 text-xs font-bold text-[#6e6af6]">
+                {analysisStage}
+              </div>
+            )}
+
+            <div className="mt-5 flex justify-end">
+              <button
+                type="button"
+                onClick={handleAnalyzeResume}
+                disabled={isAnalyzing}
+                className="inline-flex items-center gap-2 rounded-2xl bg-[#6e6af6] px-6 py-3 text-sm font-semibold text-white shadow-sm hover:bg-[#5c58e6] disabled:opacity-50"
+              >
+                {isAnalyzing ? 'Extracting Keywords...' : 'Extract Keywords & Continue'}
+                <ArrowRight size={16} />
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* VIEW 4: EXTRACTED KEYWORDS & MATCH */}
+      {view === 'match' && (
+        <div className="mx-auto max-w-4xl space-y-5">
+          <div className="soft-card flex flex-wrap items-center justify-between gap-4 p-6">
+            <div>
+              <span className="inline-flex items-center gap-1 rounded-full bg-[#eef0ff] px-3 py-1 text-xs font-bold text-[#6e6af6]">
+                <Brain size={13} />
+                Step 2 of 3 · Extracted Keywords
+              </span>
+              <h2 className="mt-2 text-xl font-bold text-[#18192b]">{selectedJob?.title}</h2>
+            </div>
+            <ScoreRing percent={87} label="Keyword Match" color="#10b981" />
+          </div>
+
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+            <div className="soft-card p-5">
+              <div className="mb-3 flex items-center gap-2 text-xs font-bold uppercase text-slate-400">
+                <Sparkles size={14} className="text-[#6e6af6]" />
+                Matched Keywords
+              </div>
               <div className="flex flex-wrap gap-1.5">
                 {extractedProfile.skills.map((s) => (
-                  <span key={s} className="rounded-md bg-white px-2.5 py-1 text-xs font-medium text-slate-700 shadow-2xs">
+                  <span key={s} className="rounded-xl bg-[#eef0ff] px-2.5 py-1 text-xs font-semibold text-[#6e6af6]">
                     {s}
                   </span>
                 ))}
               </div>
             </div>
-            <div className="rounded-xl bg-slate-50 p-4">
-              <div className="mb-2 text-[11px] font-bold uppercase text-slate-400">Projects</div>
-              <ul className="list-disc space-y-1 pl-4 text-xs text-slate-600">
+
+            <div className="soft-card p-5">
+              <div className="mb-3 flex items-center gap-2 text-xs font-bold uppercase text-slate-400">
+                <GraduationCap size={14} className="text-[#6e6af6]" />
+                Experience &amp; Edu
+              </div>
+              <p className="text-xs font-semibold text-[#18192b]">{extractedProfile.experience}</p>
+              <p className="mt-1.5 text-xs text-slate-500">{extractedProfile.education}</p>
+            </div>
+
+            <div className="soft-card p-5">
+              <div className="mb-3 flex items-center gap-2 text-xs font-bold uppercase text-slate-400">
+                <Briefcase size={14} className="text-[#6e6af6]" />
+                Projects Found
+              </div>
+              <ul className="list-disc space-y-1.5 pl-4 text-xs text-slate-600">
                 {extractedProfile.projects.map((p) => (
                   <li key={p}>{p}</li>
                 ))}
@@ -309,103 +543,136 @@ export default function CandidateFlow({
             </div>
           </div>
 
-          <div className="mt-6 flex justify-between">
+          <div className="flex justify-between pt-2">
             <button
               type="button"
-              onClick={() => setStep(0)}
-              className="rounded-xl border border-slate-200 px-4 py-2 text-sm font-medium text-slate-700"
+              onClick={() => setView('upload')}
+              className="rounded-2xl bg-white px-5 py-2.5 text-xs font-semibold text-[#18192b] shadow-xs hover:bg-[#eef0ff]"
             >
               Back
             </button>
             <button
               type="button"
-              onClick={() => setStep(2)}
-              className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700"
+              onClick={() => setView('mcq')}
+              className="inline-flex items-center gap-2 rounded-2xl bg-[#6e6af6] px-6 py-3 text-sm font-semibold text-white shadow-sm hover:bg-[#5c58e6]"
             >
-              Start Interview
-              <ArrowRight size={15} />
+              Start MCQ Assessment ({MCQ_QUESTIONS_BANK.length} Questions)
+              <ArrowRight size={16} />
             </button>
           </div>
         </div>
       )}
 
-      {/* Step 2: Adaptive Interview */}
-      {step === 2 && (
-        <div className="rounded-2xl border border-slate-200/80 bg-white p-7 shadow-sm">
-          <div className="mb-3 flex items-center justify-between">
-            <span className="inline-flex items-center gap-1 rounded-full bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-600">
-              <Zap size={12} />
-              Question {questionIndex + 1} / {ADAPTIVE_QUESTIONS_BANK.length}
-            </span>
-            <span className="rounded-full bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-700">
-              Difficulty: {difficulty}
-            </span>
-          </div>
+      {/* VIEW 5: TECHNICAL MCQ QUIZ */}
+      {view === 'mcq' && (
+        <div className="mx-auto max-w-3xl">
+          <div className="soft-card p-7">
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#eef0ff] px-3 py-1 text-xs font-bold text-[#6e6af6]">
+                <Zap size={13} />
+                Step 3 of 3 · MCQ {questionIndex + 1} of {MCQ_QUESTIONS_BANK.length}
+              </span>
+              <span className="rounded-full bg-[#f6f7fc] px-3 py-1 text-xs font-bold text-slate-600">
+                {currentQuestion.topic} · {currentQuestion.difficulty}
+              </span>
+            </div>
 
-          <div className="mb-5 h-1.5 overflow-hidden rounded-full bg-slate-100">
-            <div
-              className="h-full bg-indigo-600 transition-all"
-              style={{ width: `${((questionIndex + 1) / ADAPTIVE_QUESTIONS_BANK.length) * 100}%` }}
-            />
-          </div>
+            <div className="mb-6 h-2 overflow-hidden rounded-full bg-[#eef0ff]">
+              <div
+                className="h-full rounded-full bg-[#6e6af6] transition-all duration-300"
+                style={{ width: `${((questionIndex + 1) / MCQ_QUESTIONS_BANK.length) * 100}%` }}
+              />
+            </div>
 
-          <h3 className="text-base font-bold text-slate-900">{currentQuestion.question}</h3>
+            <h3 className="text-lg font-bold leading-snug text-[#18192b]">
+              {currentQuestion.question}
+            </h3>
 
-          <textarea
-            rows={5}
-            value={answer}
-            onChange={(e) => setAnswer(e.target.value)}
-            placeholder="Write your technical answer..."
-            className="mt-4 w-full rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-sm focus:border-indigo-500 focus:bg-white focus:outline-none"
-          />
+            <div className="mt-5 space-y-2.5">
+              {currentQuestion.options.map((opt, idx) => {
+                const selected = selectedOption === idx;
+                return (
+                  <button
+                    key={opt}
+                    type="button"
+                    onClick={() => setSelectedOption(idx)}
+                    className={`flex w-full items-center gap-3 rounded-2xl p-4 text-left text-sm font-medium transition-all ${
+                      selected
+                        ? 'bg-[#6e6af6] text-white shadow-sm'
+                        : 'bg-[#f6f7fc] text-[#18192b] hover:bg-[#eef0ff]'
+                    }`}
+                  >
+                    <span
+                      className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-xl text-xs font-bold ${
+                        selected ? 'bg-white text-[#6e6af6]' : 'bg-white text-slate-600'
+                      }`}
+                    >
+                      {String.fromCharCode(65 + idx)}
+                    </span>
+                    <span>{opt}</span>
+                  </button>
+                );
+              })}
+            </div>
 
-          <div className="mt-4 flex items-center justify-between">
-            <span className="tabular-nums text-xs text-slate-500">
-              {answer.trim() ? answer.trim().split(/\s+/).length : 0} words
-            </span>
-            <button
-              type="button"
-              onClick={handleSubmitAnswer}
-              className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700"
-            >
-              {questionIndex + 1 < ADAPTIVE_QUESTIONS_BANK.length ? 'Next Question' : 'Finish'}
-              <ArrowRight size={15} />
-            </button>
-          </div>
-        </div>
-      )}
-
-      {/* Step 3: Done */}
-      {step === 3 && (
-        <div className="rounded-2xl border border-slate-200/80 bg-white p-10 text-center shadow-sm">
-          <CheckCircle2 size={42} className="mx-auto mb-3 text-emerald-600" />
-          <h2 className="text-xl font-bold text-slate-900">Assessment Completed</h2>
-          <p className="mt-1 text-sm text-slate-500">
-            Results shared with {targetCompany?.name}.
-          </p>
-          <div className="mt-6 flex flex-wrap justify-center gap-3">
-            {onSwitchToHrReview && (
+            <div className="mt-6 flex justify-end">
               <button
                 type="button"
-                onClick={() => onSwitchToHrReview(selectedJob.companyId)}
-                className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700"
+                onClick={handleNextMcq}
+                className="inline-flex items-center gap-2 rounded-2xl bg-[#18192b] px-6 py-3 text-sm font-semibold text-white hover:bg-[#2a2b44]"
               >
-                View in HR Dashboard
+                {questionIndex + 1 < MCQ_QUESTIONS_BANK.length ? 'Next Question' : 'Submit Assessment'}
                 <ArrowRight size={15} />
               </button>
-            )}
-            <button
-              type="button"
-              onClick={() => {
-                setStep(0);
-                setQuestionIndex(0);
-                setTranscript([]);
-                setDifficulty('Medium');
-              }}
-              className="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50"
-            >
-              New Application
-            </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* VIEW 6: FINAL MARK & SENT TO HR */}
+      {view === 'done' && (
+        <div className="mx-auto max-w-2xl">
+          <div className="soft-card p-9 text-center">
+            <div className="mx-auto mb-4 flex justify-center">
+              <ScoreRing percent={finalScore} color="#10b981" />
+            </div>
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3.5 py-1 text-xs font-bold text-emerald-700">
+              <CheckCircle2 size={13} />
+              Score: {correctCount} / {MCQ_QUESTIONS_BANK.length} Correct
+            </span>
+            <h2 className="mt-3 text-2xl font-bold text-[#18192b]">
+              Your Mark &amp; Resume Were Sent to HR!
+            </h2>
+            <p className="mx-auto mt-2 max-w-md text-sm text-slate-500">
+              Your score ({finalScore}%) and resume for <strong>{selectedJob?.title}</strong> have been
+              delivered to <strong>{targetCompany?.name}</strong> HR. They will contact you soon.
+            </p>
+
+            <div className="mt-7 flex flex-wrap justify-center gap-3">
+              {onSwitchToHrReview && (
+                <button
+                  type="button"
+                  onClick={() => onSwitchToHrReview(selectedJob.companyId)}
+                  className="inline-flex items-center gap-2 rounded-2xl bg-[#6e6af6] px-6 py-3 text-sm font-semibold text-white shadow-sm hover:bg-[#5c58e6]"
+                >
+                  View in HR Dashboard
+                  <ArrowRight size={15} />
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => {
+                  setView('browse');
+                  setQuestionIndex(0);
+                  setAnswers([]);
+                  setCorrectCount(0);
+                  setSelectedOption(null);
+                }}
+                className="rounded-2xl bg-[#f6f7fc] px-5 py-3 text-sm font-semibold text-[#18192b] hover:bg-[#eef0ff]"
+              >
+                Browse More Roles
+              </button>
+            </div>
           </div>
         </div>
       )}

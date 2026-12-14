@@ -67,6 +67,54 @@ export const INITIAL_JOBS = [
     applicantsCount: 19,
     createdBy: 'Sarah Jenkins',
   },
+  {
+    id: 'job-4',
+    companyId: 'comp-technova',
+    title: 'AI / ML Engineer',
+    department: 'Applied AI',
+    location: 'Hybrid · Bengaluru',
+    experience: '2–5 years',
+    requiredSkills: ['Python', 'PyTorch', 'FastAPI', 'Gemini API', 'Vector DBs'],
+    skillWeights: { Python: 35, FastAPI: 25, PyTorch: 20, 'Gemini API': 20 },
+    difficulty: 'Hard',
+    status: 'Active',
+    description:
+      'Build LLM evaluation pipelines, RAG workflows, and intelligent resume-matching agents.',
+    applicantsCount: 27,
+    createdBy: 'Sarah Jenkins',
+  },
+  {
+    id: 'job-5',
+    companyId: 'comp-technova',
+    title: 'DevOps & SRE Engineer',
+    department: 'Site Reliability',
+    location: 'Remote',
+    experience: '2–4 years',
+    requiredSkills: ['Docker', 'CI/CD', 'Linux', 'Prometheus', 'AWS'],
+    skillWeights: { Docker: 30, 'CI/CD': 25, AWS: 25, Prometheus: 20 },
+    difficulty: 'Medium',
+    status: 'Active',
+    description:
+      'Automate zero-downtime deployments, observability dashboards, and cloud security.',
+    applicantsCount: 14,
+    createdBy: 'Sarah Jenkins',
+  },
+  {
+    id: 'job-6',
+    companyId: 'comp-technova',
+    title: 'UI/UX Product Engineer',
+    department: 'Design Systems',
+    location: 'Remote / Hybrid',
+    experience: '2–4 years',
+    requiredSkills: ['React', 'Tailwind CSS', 'Figma', 'Accessibility', 'Motion'],
+    skillWeights: { React: 35, 'Tailwind CSS': 25, Figma: 20, Accessibility: 20 },
+    difficulty: 'Medium',
+    status: 'Active',
+    description:
+      'Craft pixel-perfect SaaS interfaces, reusable component libraries, and smooth micro-interactions.',
+    applicantsCount: 23,
+    createdBy: 'Sarah Jenkins',
+  },
 ];
 
 export const INITIAL_CANDIDATES = [
@@ -229,6 +277,64 @@ export const SKILL_PERFORMANCE_DATA = [
   { skill: 'SQL', score: 78 },
   { skill: 'FastAPI', score: 82 },
   { skill: 'Other', score: 74 },
+];
+
+export const MCQ_QUESTIONS_BANK = [
+  {
+    id: 'mcq-1',
+    topic: 'React & State',
+    difficulty: 'Medium',
+    question: 'Which hook is best suited for storing a mutable value that does not trigger a re-render when updated?',
+    options: ['useState', 'useRef', 'useEffect', 'useMemo'],
+    correctIndex: 1,
+  },
+  {
+    id: 'mcq-2',
+    topic: 'Web Performance',
+    difficulty: 'Medium',
+    question: 'What is the primary purpose of React.lazy() combined with Suspense?',
+    options: [
+      'Persist state in localStorage',
+      'Code-split components and load them on demand',
+      'Prevent memory leaks in intervals',
+      'Synchronize server clocks',
+    ],
+    correctIndex: 1,
+  },
+  {
+    id: 'mcq-3',
+    topic: 'Backend & APIs',
+    difficulty: 'Easy',
+    question: 'Which HTTP status code indicates that a request succeeded and a new resource was created?',
+    options: ['200 OK', '201 Created', '204 No Content', '304 Not Modified'],
+    correctIndex: 1,
+  },
+  {
+    id: 'mcq-4',
+    topic: 'Databases',
+    difficulty: 'Medium',
+    question: 'In Cloud Firestore, what happens when you query with a compound filter on two different fields?',
+    options: [
+      'Firestore automatically deletes duplicates',
+      'A composite index is required for the query',
+      'It only works in offline mode',
+      'No security rules are evaluated',
+    ],
+    correctIndex: 1,
+  },
+  {
+    id: 'mcq-5',
+    topic: 'Security & Architecture',
+    difficulty: 'Hard',
+    question: 'Where should third-party AI API keys (like the Gemini API key) be stored in a production web app?',
+    options: [
+      'In React component state',
+      'Inside index.html meta tags',
+      'Server-side in Firebase Cloud Functions / backend environment secrets',
+      'In browser localStorage',
+    ],
+    correctIndex: 2,
+  },
 ];
 
 export const ADAPTIVE_QUESTIONS_BANK = [
