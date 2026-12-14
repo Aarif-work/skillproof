@@ -63,16 +63,16 @@ export default function DashboardPage({
           </h1>
         </div>
 
-        <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-4 lg:col-span-8">
+        <div className="grid grid-cols-2 gap-4 sm:grid-cols-4 lg:col-span-8">
           <button
             type="button"
             onClick={() => onNavigate('screening')}
-            className="flex flex-col items-center justify-center rounded-3xl border-2 border-dashed border-[#c7c9f9] bg-[#f8f8ff] p-5 text-[#6e6af6] transition-colors hover:bg-[#eef0ff]"
+            className="flex flex-col items-center justify-center rounded-3xl border-2 border-dashed border-[#a5a8f0] bg-[#eef0ff]/70 p-6 text-[#251f6b] transition-colors hover:bg-[#e3e6ff]"
           >
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#6e6af6] text-white shadow-sm">
+            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#251f6b] text-white shadow-sm">
               <Plus size={18} />
             </div>
-            <span className="mt-2.5 text-xs font-semibold">Upload</span>
+            <span className="mt-3 text-xs font-bold">Upload Resume</span>
           </button>
 
           {[
@@ -85,18 +85,18 @@ export default function DashboardPage({
               <SpotlightCard
                 key={card.label}
                 theme="light"
-                spotlightColor="#6e6af6"
-                intensity={0.22}
+                spotlightColor="#251f6b"
+                intensity={0.18}
                 spotlightSize={200}
                 onClick={() => onNavigate(card.target)}
-                className="flex cursor-pointer flex-col items-start justify-between p-5 text-left transition-transform hover:-translate-y-0.5"
+                className="flex cursor-pointer flex-col items-start justify-between border border-slate-200/70 p-6 text-left transition-transform hover:-translate-y-0.5"
               >
-                <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#eef0ff] text-[#6e6af6]">
-                  <Icon size={20} />
+                <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#251f6b] text-white shadow-xs">
+                  <Icon size={19} />
                 </div>
                 <div className="mt-4">
                   <div className="text-sm font-bold text-[#18192b]">{card.label}</div>
-                  <div className="mt-0.5 text-xs text-slate-400">{card.sub}</div>
+                  <div className="mt-0.5 text-xs font-medium text-slate-500">{card.sub}</div>
                 </div>
               </SpotlightCard>
             );
@@ -263,9 +263,9 @@ export default function DashboardPage({
           </div>
         </div>
 
-        {/* Vibrant Periwinkle Featured Card */}
-        <div className="flex flex-col items-center justify-between rounded-3xl bg-[#6e6af6] p-6 text-center text-white shadow-[0_14px_30px_-10px_rgba(110,106,246,0.45)] lg:col-span-3">
-          <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-white/20">
+        {/* Vibrant Midnight Indigo Featured Card */}
+        <div className="flex flex-col items-center justify-between rounded-3xl bg-gradient-to-br from-[#251f6b] to-[#3b359e] p-7 text-center text-white shadow-[0_14px_30px_-10px_rgba(37,31,107,0.45)] lg:col-span-3">
+          <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-white/15">
             <Sparkles size={26} />
           </div>
           <div className="my-4">
@@ -277,7 +277,7 @@ export default function DashboardPage({
           <button
             type="button"
             onClick={() => onNavigate('screening')}
-            className="w-full rounded-2xl bg-[#18192b] py-3 text-xs font-bold text-white hover:bg-[#2a2b44]"
+            className="w-full rounded-2xl bg-white py-3 text-xs font-bold text-[#251f6b] shadow-sm hover:bg-[#eef0ff]"
           >
             Screen Resumes
           </button>

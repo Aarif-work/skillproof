@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Briefcase, Building2, Sparkles, User, Zap } from 'lucide-react';
+import SpotlightCard from './SpotlightCard';
 import { COMPANY } from '../data/mockData';
 
 export default function AuthScreen({ onLogin }) {
@@ -27,19 +28,25 @@ export default function AuthScreen({ onLogin }) {
   return (
     <div className="mx-auto grid max-w-5xl grid-cols-1 items-center gap-12 px-6 py-16 lg:grid-cols-2 lg:py-24">
       <div className="space-y-6">
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-[#eef0ff] px-3.5 py-1 text-xs font-bold text-[#6e6af6]">
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-[#251f6b] px-3.5 py-1 text-xs font-bold text-white">
           <Sparkles size={13} />
           AI Pre-Screening
         </span>
 
         <h1 className="text-4xl font-bold tracking-tight text-[#18192b] sm:text-5xl">
           Verify real skill{' '}
-          <span className="text-[#6e6af6]">before the HR call.</span>
+          <span className="text-[#251f6b]">before the HR call.</span>
         </h1>
 
-        <div className="soft-card flex max-w-sm items-center justify-between p-4">
+        <SpotlightCard
+          theme="light"
+          spotlightColor="#251f6b"
+          intensity={0.18}
+          spotlightSize={220}
+          className="flex max-w-sm items-center justify-between border border-slate-200/70 p-4"
+        >
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#eef0ff] text-[#6e6af6]">
+            <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#251f6b] text-white">
               <Zap size={18} />
             </div>
             <div>
@@ -50,10 +57,10 @@ export default function AuthScreen({ onLogin }) {
           <span className="tabular-nums rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-700">
             91% Match
           </span>
-        </div>
+        </SpotlightCard>
       </div>
 
-      <div className="soft-card p-8">
+      <div className="soft-card border border-slate-200/70 p-8">
         <h2 className="text-xl font-bold text-[#18192b]">Sign in to SkillProof</h2>
 
         <div className="mt-5 grid grid-cols-2 gap-3">
@@ -62,7 +69,7 @@ export default function AuthScreen({ onLogin }) {
             onClick={() => setSelectedRole('candidate')}
             className={`flex flex-col items-start gap-2 rounded-2xl p-4 text-left transition-colors ${
               selectedRole === 'candidate'
-                ? 'bg-[#6e6af6] text-white shadow-sm'
+                ? 'bg-[#251f6b] text-white shadow-sm'
                 : 'bg-[#f6f7fc] text-[#18192b] hover:bg-[#eef0ff]'
             }`}
           >
@@ -75,7 +82,7 @@ export default function AuthScreen({ onLogin }) {
             onClick={() => setSelectedRole('hr')}
             className={`flex flex-col items-start gap-2 rounded-2xl p-4 text-left transition-colors ${
               selectedRole === 'hr'
-                ? 'bg-[#6e6af6] text-white shadow-sm'
+                ? 'bg-[#251f6b] text-white shadow-sm'
                 : 'bg-[#f6f7fc] text-[#18192b] hover:bg-[#eef0ff]'
             }`}
           >
@@ -95,13 +102,13 @@ export default function AuthScreen({ onLogin }) {
                 value={candidateName}
                 onChange={(e) => setCandidateName(e.target.value)}
                 placeholder="Enter your name"
-                className="w-full rounded-2xl bg-[#f6f7fc] px-4 py-3 text-sm text-[#18192b] focus:bg-[#eef0ff]/50 focus:outline-none"
+                className="w-full rounded-2xl bg-[#f6f7fc] px-4 py-3 text-sm text-[#18192b] focus:bg-[#eef0ff]/50 focus:outline-none focus:ring-2 focus:ring-[#251f6b]/15"
               />
             </div>
           ) : (
             <div className="flex items-center justify-between rounded-2xl bg-[#f6f7fc] px-4 py-3.5">
               <div className="flex items-center gap-3">
-                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#6e6af6] text-white">
+                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#251f6b] text-white">
                   <Building2 size={15} />
                 </div>
                 <div>
@@ -109,7 +116,7 @@ export default function AuthScreen({ onLogin }) {
                   <div className="text-xs text-slate-500">{COMPANY.name}</div>
                 </div>
               </div>
-              <span className="rounded-full bg-[#eef0ff] px-2.5 py-0.5 text-[11px] font-bold text-[#6e6af6]">
+              <span className="rounded-full bg-[#eef0ff] px-2.5 py-0.5 text-[11px] font-bold text-[#251f6b]">
                 HR
               </span>
             </div>
@@ -118,7 +125,7 @@ export default function AuthScreen({ onLogin }) {
           <button
             type="button"
             onClick={handleGoogleSignIn}
-            className="flex w-full items-center justify-center gap-2.5 rounded-2xl bg-[#18192b] px-4 py-3.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#2a2b44]"
+            className="flex w-full items-center justify-center gap-2.5 rounded-2xl bg-[#251f6b] px-4 py-3.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#3b359e]"
           >
             <svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true">
               <path
